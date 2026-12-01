@@ -17,6 +17,7 @@ export const siteConfig = {
     { day: "Sunday", time: "Closed" },
   ],
   serviceAreaShort: "Based in Central Texas and serving clients remotely throughout Texas.",
+  carrierStatement: "Coverage options depend on market access and underwriting. We explain what's available before you make a decision.",
   serviceAreaLong:
     "We work with clients by phone, email, video call, and secure digital tools, making it easy to get help wherever you are in Texas.",
   // Founder heritage — stated once, quietly, in the register of a wealth-management

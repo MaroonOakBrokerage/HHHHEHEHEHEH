@@ -26,12 +26,12 @@ export default function QuoteCard({ protecting, onProtectingChange }: { protecti
         ))}
       </div>
       <h2 id={headingId} className="mb-2 font-serif text-2xl font-semibold text-white">{protecting === "personal" ? "Protect What Matters at Home" : "Protect Your Business"}</h2>
-      <p className="mb-7 text-sm leading-6 text-white/80">{protecting === "personal" ? "Tell us the coverage you're exploring and we'll take it from there." : "Tell us what kind of business coverage you need to get started."}</p>
+      <p className="mb-7 text-sm leading-6 text-white/80">{protecting === "personal" ? "Tell us the coverage you are exploring and we'll take it from there." : "Tell us what kind of business coverage you need to get started."}</p>
       <form onSubmit={handleSubmit}>
         <label htmlFor="hero-coverage" className="mb-2 block text-xs font-bold uppercase tracking-wide text-white/90">Insurance Coverage</label>
         <select id="hero-coverage" value={coverage} onChange={(event) => setCoverage(event.target.value)}
           className="mb-5 min-h-12 w-full border border-white/30 bg-[#28252a] px-3 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
-          <option value="">Not sure yet / Let's talk</option>
+          <option value="">Not sure yet / Let us talk</option>
           {options.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
         <button type="submit" className="min-h-12 w-full bg-maroon px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#7b1835] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">Continue to Quote Request</button>
