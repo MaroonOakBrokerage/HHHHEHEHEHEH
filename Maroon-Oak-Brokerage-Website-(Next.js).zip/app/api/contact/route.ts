@@ -1,104 +1,65 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export type QuoteRequestPayload = {
-  protecting: "personal" | "business";
-  name: string;
-  email: string;
-  phone: string;
-  zip: string;
-  coverageNeeded?: string[];
-  currentCarrier?: string;
-  preferredContactMethod?: string;
-  notes?: string;
-  attribution?: Record<string, string>;
-  // Personal-only
-  renewalDate?: string;
-  preferredContactTime?: string;
-  // Business-only
-  businessName?: string;
-  industry?: string;
-  yearsInBusiness?: string;
-  employeeCount?: string;
-  annualRevenueRange?: string;
-  numberOfVehicles?: string;
-  effectiveOrRenewalDate?: string;
-  operationsDescription?: string;
-  // Honeypot (should always arrive empty/undefined from real users)
-  company_website?: string;
-};
+export const runtime = "nodejs";
 
-/**
- * Quote-request endpoint for the /contact page's expanded quote form.
- *
- * This validates and accepts the submission so the form is fully functional
- * out of the box (no dead button). It currently logs the lead server-side.
- *
- * TO CONNECT A REAL CRM / EMAIL PIPELINE, replace the TODO block below.
- * Recommended environment variables (set in Vercel project settings or a
- * local .env.local — never commit real keys):
- *
- *   RESEND_API_KEY            - to email the lead to info@maroonoakbrokerage.com
- *   CRM_WEBHOOK_URL            - a generic webhook endpoint (Zapier, Make, custom)
- *   AGENCYZOOM_API_KEY         - if/when connecting directly to AgencyZoom's API
- *   AGENCYZOOM_PIPELINE_ID     - target pipeline/stage for new leads
- *   NOTIFY_PRODUCER_EMAIL      - internal address to notify a producer of new leads
- *
- * None of these are required for the site to build or run — the form
- * degrades gracefully to "log only" until they're configured.
- */
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const allowed = new Set(["protecting", "name", "email", "phone", "zip", "businessName", "coverageNeeded", "currentCarrier", "preferredContactMethod", "notes", "attribution", "renewalDate", "preferredContactTime", "industry", "yearsInBusiness", "employeeCount", "annualRevenueRange", "numberOfVehicles", "effectiveOrRenewalDate", "operationsDescription"]);
+const forbidden = ["ssn", "socialSecurity", "driversLicense", "cardNumber", "cvv", "bankAccount", "routingNumber"];
+
 export async function POST(request: NextRequest) {
-  let data: Partial<QuoteRequestPayload>;
-
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 20000) return NextResponse.json({ error: "Your request is too long." }, { status: 413 });
+  let raw: unknown;
   try {
-    data = await request.json();
+    raw = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid form submission." }, { status: 400 });
   }
-
-  // Silently accept (but don't process) obvious spam-bot submissions that
-  // filled the hidden honeypot field.
-  if (data.company_website) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return NextResponse.json({ error: "Invalid form submission." }, { status: 400 });
+  }
+  const fields = raw as Record<string, unknown>;
+  if (fields.company_website) return NextResponse.json({ success: true });
+  if (forbidden.some((key) => Object.prototype.hasOwnProperty.call(fields, key))) {
+    return NextResponse.json({ error: "Please do not submit sensitive financial or identity information." }, { status: 400 });
+  }
+  const validString = (key: string, max: number) => typeof fields[key] === "string" && (fields[key] as string).trim().length > 0 && (fields[key] as string).length <= max;
+  if (!["personal", "business"].includes(String(fields.protecting)) ||
+      !validString("name", 120) || !validString("email", 254) || !validString("phone", 40) ||
+      !validString("zip", 5) || !emailPattern.test(String(fields.email)) ||
+      !/^[0-9]{5}$/.test(String(fields.zip)) || String(fields.phone).replace(/\D/g, "").length < 10 ||
+      (fields.protecting === "business" && !validString("businessName", 160))) {
+    return NextResponse.json({ error: "Check your name, email, phone, ZIP code and, for businesses, business name." }, { status: 400 });
+  }
+  // Never log personal lead details. A configured recipient must acknowledge delivery.
+  const webhook = process.env.CRM_WEBHOOK_URL;
+  if (!webhook) {
+    return NextResponse.json({ error: "Online quote requests are temporarily unavailable. Please call or email our team instead." }, { status: 503 });
+  }
+  let webhookUrl: URL;
+  try {
+    webhookUrl = new URL(webhook);
+    if (webhookUrl.protocol !== "https:") throw new Error("HTTPS required");
+  } catch {
+    return NextResponse.json({ error: "Online quote requests are temporarily unavailable. Please contact our team directly." }, { status: 503 });
+  }
+  const data: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    if (allowed.has(key) && (typeof value === "string" || Array.isArray(value) || (key === "attribution" && value && typeof value === "object"))) {
+      data[key] = value;
+    }
+  }
+  try {
+    const response = await fetch(webhookUrl.toString(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...data, receivedAt: new Date().toISOString() }),
+      signal: AbortSignal.timeout(8000),
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Lead destination rejected request");
     return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "We couldn't deliver your request. Please call or email us directly." }, { status: 502 });
   }
-
-  if (!data.name || !data.email || !data.phone || !data.zip) {
-    return NextResponse.json(
-      { error: "Name, email, phone, and ZIP code are required." },
-      { status: 400 }
-    );
-  }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailPattern.test(data.email)) {
-    return NextResponse.json({ error: "Please provide a valid email address." }, { status: 400 });
-  }
-
-  if (data.protecting === "business" && !data.businessName) {
-    return NextResponse.json({ error: "Business name is required." }, { status: 400 });
-  }
-
-  // Defensive: this form must never collect highly sensitive data. If any of
-  // these fields ever show up, reject the submission rather than store it.
-  const forbiddenKeys = ["ssn", "socialSecurity", "driversLicense", "cardNumber", "cvv", "bankAccount", "routingNumber"];
-  const hasForbiddenField = forbiddenKeys.some((key) => key in (data as Record<string, unknown>));
-  if (hasForbiddenField) {
-    return NextResponse.json(
-      { error: "This form does not accept sensitive personal or financial information." },
-      { status: 400 }
-    );
-  }
-
-  // TODO: replace with a real email/CRM integration before production launch.
-  // Example shape for a future webhook call:
-  //   await fetch(process.env.CRM_WEBHOOK_URL!, {
-  //     method: "POST",
-  //     headers: { "Content-Type": "application/json" },
-  //     body: JSON.stringify({ ...data, receivedAt: new Date().toISOString() }),
-  //   });
-  console.log("New Maroon Oak Brokerage quote request:", {
-    ...data,
-    receivedAt: new Date().toISOString(),
-  });
-
-  return NextResponse.json({ success: true });
 }

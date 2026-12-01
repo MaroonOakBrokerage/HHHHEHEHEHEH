@@ -78,7 +78,7 @@ export default function QuoteForm() {
     const requiredIds = ["name", "email", "phone", "zip", ...(protecting === "business" ? ["businessName"] : [])];
     for (const id of requiredIds) {
       const el = form.elements.namedItem(id) as HTMLInputElement | null;
-      if (el && !el.value.trim()) {
+      if (el && !el.checkValidity()) {
         el.reportValidity?.();
         el.focus();
         return;
@@ -101,6 +101,15 @@ export default function QuoteForm() {
     if (status === "submitting" || submittedOnce) return;
 
     const form = e.currentTarget;
+    const required = ["name", "email", "phone", "zip", ...(protecting === "business" ? ["businessName"] : [])];
+    for (const field of required) {
+      const input = form.elements.namedItem(field) as HTMLInputElement | null;
+      if (input && !input.checkValidity()) {
+        setStep(2);
+        requestAnimationFrame(() => { input.reportValidity(); input.focus(); });
+        return;
+      }
+    }
     const formData = new FormData(form);
 
     // Honeypot spam trap — real users never fill this hidden field.
@@ -150,7 +159,7 @@ export default function QuoteForm() {
       });
       const data = await res.json();
 
-      if (!res.ok) {
+      if (!res.ok || data.success !== true) {
         setStatus("error");
         setErrorMessage(data.error ?? "Something went wrong. Please try again.");
         return;
@@ -170,7 +179,7 @@ export default function QuoteForm() {
       <div className="rounded-lg border border-gold/30 bg-white p-9 text-center">
         <h3 className="mb-2 font-serif text-xl font-semibold text-maroon">Thank You!</h3>
         <p className="font-sans text-[15px] text-[#55504a]">
-          Your request has been received. A licensed advisor will follow up within one business day.
+          Your request has been delivered to our team. We will be in touch as soon as possible.
         </p>
       </div>
     );
@@ -184,7 +193,7 @@ export default function QuoteForm() {
     <form ref={formRef} onSubmit={handleSubmit} className="relative rounded-lg border border-charcoal/10 bg-white p-9" noValidate>
       <h3 className="mb-1.5 font-serif text-xl font-semibold text-maroon">Request a Quote</h3>
       <p className="mb-1.5 font-sans text-sm text-[#8a8178]">
-        Tell us a bit about what you need — a licensed advisor will follow up within one business day.
+        Tell us a bit about what you need. Our team will review your information and follow up.
       </p>
 
       {/* Step indicator */}
@@ -253,7 +262,7 @@ export default function QuoteForm() {
           </div>
           <div>
             <label className={labelClass} htmlFor="phone">Phone</label>
-            <input id="phone" name="phone" type="tel" required placeholder="(737) 555-0100" className={inputClass} />
+            <input id="phone" name="phone" type="tel" required minLength={10} placeholder="(737) 555-0100" className={inputClass} />
           </div>
           <div>
             <label className={labelClass} htmlFor="zip">ZIP Code</label>
