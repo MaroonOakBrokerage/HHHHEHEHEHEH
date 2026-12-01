@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import PageHero from "@/components/PageHero";
 import CoverageBlock from "@/components/CoverageBlock";
 import CTASection from "@/components/CTASection";
@@ -8,7 +9,7 @@ import ImageSplit from "@/components/ImageSplit";
 import { businessProducts, heroImages } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Business Insurance",
+  title: "Texas Business Insurance | Commercial & Contractor Coverage",
   description:
     "Commercial insurance for Texas businesses from Maroon Oak Brokerage: general liability, workers' comp, commercial auto, BOP, cyber liability, D&O, EPLI, bonds, and contractor insurance in Texas.",
   alternates: { canonical: "/business-insurance" },
@@ -41,14 +42,32 @@ export default function BusinessInsurancePage() {
     insurance program around the way your business truly works.
   </p>
 </ImageSplit>
+      <section className="bg-stone py-16 md:py-20">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+            <div className="relative min-h-[280px] overflow-hidden border border-maroon/10 sm:min-h-[380px]">
+              <Image src={heroImages.plumberWorking.url} alt={heroImages.plumberWorking.alt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+            </div>
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-gold-dim">Trade Specialty</p>
+              <h2 className="mb-5 font-serif text-3xl font-semibold text-maroon">Insurance for Texas Plumbing Contractors</h2>
+              <p className="mb-5 leading-7 text-[#55504a]">From service calls to larger installations, plumbing contractors face exposures involving property damage, completed operations, work vehicles, tools, and employees. We'll discuss how your contracts and operations affect the protection you may need.</p>
+              <p className="mb-6 text-sm leading-6 text-[#55504a]">Potential options include general liability, commercial auto, workers' compensation, inland marine, and umbrella liability. Availability, terms, exclusions, and limits depend on the insurer and underwriting.</p>
+              <a href="/contact?protecting=business&coverage=General+Liability#quote" className="inline-flex min-h-12 items-center bg-maroon px-6 py-3 text-xs font-bold uppercase tracking-wide text-white hover:bg-maroon-light">Request a Plumbing Insurance Quote</a>
+              <p className="mt-3 text-xs text-[#77716b]">Image: Sergei Starostin / Pexels</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="bg-white py-24">
         <div className="mx-auto max-w-[1200px] px-8">
           <p className="mb-4 text-center text-xs font-bold uppercase tracking-[3px] text-gold-dim">Find Your Industry</p>
           <h2 className="mx-auto mb-5 max-w-[720px] text-center font-serif text-3xl font-semibold text-maroon md:text-[38px]">
-            Built Around How Your Trade Actually Works
+            Built Around Your Industry
           </h2>
           <p className="mx-auto mb-14 max-w-[640px] text-center font-sans text-[17px] text-[#55504a]">
-            Choose your industry to jump to the coverage lines that matter most for it.
+            From plumbing and construction to restaurants, retail, and professional services, explore coverage considerations relevant to your operation.
           </p>
           <IndustryCards />
         </div>
