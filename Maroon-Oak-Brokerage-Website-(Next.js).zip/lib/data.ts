@@ -857,7 +857,7 @@ export const team = [
       "Sets the agency's strategy and standard, and works directly with clients as an advisor.",
   },
   {
-    name: "Kade Edgar",
+    name: "Cade Edgar",
     role: "Chief Sales Officer",
     description:
       "Leads the sales team and works directly with clients to match coverage to their needs.",
