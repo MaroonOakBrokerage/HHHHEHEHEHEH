@@ -1,3 +1,4 @@
+import CoverageGuide from "@/components/CoverageGuide";
 import Link from "next/link";
 import Image from "next/image";
 import Hero from "@/components/Hero";
@@ -250,6 +251,8 @@ export default function HomePage() {
           </div>
         </ImageSplit>
       </div>
+
+      <CoverageGuide />
 
       {/* Photo-free leadership, preserving existing roles and biographies */}
       <section className="bg-white py-14 md:py-20" aria-labelledby="leadership-title">
@@ -506,7 +509,7 @@ export default function HomePage() {
 
       <CTASection
         title="Ready to Protect What Matters Most?"
-        description="Let's build your insurance strategy together. Tell us what you need covered, and a licensed advisor will follow up within one business day."
+        description="Tell us what matters to you. We will help you understand available coverage options and next steps."
       />
     </>
   );
