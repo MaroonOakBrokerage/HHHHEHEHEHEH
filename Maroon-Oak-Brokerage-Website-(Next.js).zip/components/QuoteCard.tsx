@@ -16,7 +16,7 @@ export default function QuoteCard({ protecting, onProtectingChange }: { protecti
     router.push(`/contact?${params.toString()}#quote`);
   }
   return (
-    <div role="group" aria-labelledby={headingId} className="w-full border border-white/25 bg-[#151417]/90 p-6 shadow-2xl sm:p-8">
+    <div role="group" aria-labelledby={headingId} className="w-full border border-white/25 bg-[#151417]/90 p-4 shadow-xl sm:p-8">
       <div className="mb-7 grid grid-cols-2 overflow-hidden border border-white/25" aria-label="Select insurance type">
         {(["personal", "business"] as const).map((value) => (
           <button key={value} type="button" aria-pressed={protecting === value} onClick={() => changeType(value)}
@@ -30,7 +30,7 @@ export default function QuoteCard({ protecting, onProtectingChange }: { protecti
       <form onSubmit={handleSubmit}>
         <label htmlFor="hero-coverage" className="mb-2 block text-xs font-bold uppercase tracking-wide text-white/90">Insurance Coverage</label>
         <select id="hero-coverage" value={coverage} onChange={(event) => setCoverage(event.target.value)}
-          className="mb-5 min-h-12 w-full border border-white/30 bg-[#28252a] px-3 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+          className="mb-5 min-h-12 w-full border border-white/30 bg-[#28252a] px-3 text-base text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
           <option value="">Not sure yet / Let us talk</option>
           {options.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>

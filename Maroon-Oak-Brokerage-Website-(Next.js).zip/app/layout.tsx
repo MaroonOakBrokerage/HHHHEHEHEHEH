@@ -47,9 +47,6 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  alternates: {
-    canonical: "/",
-  },
 };
 
 // Organization/service structured data. Deliberately omits any street address —
@@ -80,14 +77,15 @@ const organizationJsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col pb-16 font-sans lg:pb-0">
+      <body className="flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] font-sans lg:pb-0">
         <script
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-white focus:p-4 focus:text-maroon">Skip to content</a>
         <Header />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="min-w-0 flex-1">{children}</main>
         <Footer />
         <MobileActionBar />
       </body>
