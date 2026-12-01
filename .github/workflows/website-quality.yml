@@ -1,0 +1,25 @@
+name: Website Quality Checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [dev/website-ux-leads-seo-2026-12-01]
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Maroon-Oak-Brokerage-Website-(Next.js).zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-package-lock --no-audit
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build

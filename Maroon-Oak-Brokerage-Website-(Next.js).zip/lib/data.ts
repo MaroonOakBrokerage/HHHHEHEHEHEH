@@ -856,7 +856,7 @@ export const team = [
       "Sets the agency's strategy and standard, and works directly with clients as an advisor.",
   },
   {
-    name: "Cade Edgar",
+    name: "BK",
     role: "Chief Sales Officer",
     description:
       "Leads the sales team and works directly with clients to match coverage to their needs.",
@@ -868,7 +868,7 @@ export const team = [
       "Oversees the agency's financial operations, from budgeting to day-to-day accounting.",
   },
   {
-    name: "Nathan Norcross",
+    name: "Nate Norcross",
     role: "Chief Marketing Officer",
     description:
       "Leads marketing and brand strategy for Maroon Oak Brokerage.",
