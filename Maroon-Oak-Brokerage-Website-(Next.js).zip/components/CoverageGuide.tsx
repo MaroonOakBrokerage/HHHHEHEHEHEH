@@ -1,0 +1,14 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+const choices = [
+ {label:"My home or vehicle",type:"personal",items:["Homeowners insurance","Auto insurance","Personal umbrella"],note:"Consider your property, vehicles and personal liability."},
+ {label:"My contracting business",type:"business",items:["General liability","Commercial auto","Inland marine","Workers’ compensation"],note:"Consider jobsite risks, tools, vehicles and employees."},
+ {label:"My shop or restaurant",type:"business",items:["Business owners policy","Commercial property","General liability","Workers’ compensation"],note:"Consider your premises, inventory, customers and employees."},
+ {label:"My professional practice",type:"business",items:["Professional liability","Cyber liability","General liability"],note:"Consider professional services, client information and premises risks."}
+] as const;
+export default function CoverageGuide(){
+ const [index,setIndex]=useState(0);
+ const choice=choices[index];
+ return <section className="bg-[#f5f0e8] py-14 md:py-20" aria-labelledby="coverage-guide-title"><div className="mx-auto max-w-[1200px] px-5 md:px-8"><div className="grid gap-8 lg:grid-cols-2 lg:gap-16"><div><p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-maroon">Understanding First</p><h2 id="coverage-guide-title" className="font-serif text-3xl font-semibold text-maroon md:text-4xl">What are you protecting?</h2><p className="mt-4 leading-7 text-[#55504a]">Start with your situation, not a policy name. Explore coverage topics to discuss with our team.</p><div className="mt-6 grid gap-2 sm:grid-cols-2" role="group" aria-label="Choose your situation">{choices.map((item,i)=><button key={item.label} type="button" aria-pressed={index===i} onClick={()=>setIndex(i)} className={`min-h-14 border px-4 py-3 text-left text-sm font-semibold transition-colors ${index===i?"border-maroon bg-maroon text-white":"border-maroon/25 bg-white text-maroon hover:border-maroon"}`}>{item.label}</button>)}</div></div><div className="border-t-4 border-gold bg-white p-6 sm:p-8"><div aria-live="polite"><h3 className="font-serif text-2xl text-maroon">Coverage worth discussing</h3><p className="mt-3 text-sm leading-6 text-[#55504a]">{choice.note}</p><ul className="my-5 divide-y divide-maroon/10">{choice.items.map(item=><li key={item} className="py-3 text-sm font-medium text-maroon">{item}</li>)}</ul></div><p className="mb-5 text-xs leading-5 text-[#55504a]">Educational starting points only. Coverage needs, availability and terms vary by situation and insurer.</p><Link href={choice.type==="personal"?"/personal-insurance":"/business-insurance"} className="inline-flex min-h-12 items-center bg-maroon px-5 py-3 text-sm font-semibold text-white hover:bg-[#7b1835]">Explore coverage <span aria-hidden="true" className="ml-2">→</span></Link></div></div></div></section>;
+}
