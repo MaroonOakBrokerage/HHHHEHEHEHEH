@@ -13,18 +13,18 @@ export default function MobileActionBar() {
   return (
     <nav
       aria-label="Quick actions"
-      className="fixed inset-x-0 bottom-0 z-[150] flex h-16 items-stretch border-t border-charcoal/10 bg-white/97 shadow-[0_-4px_16px_rgba(14,12,11,0.08)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-[150] flex min-h-16 items-stretch pb-[env(safe-area-inset-bottom)] border-t border-charcoal/10 bg-white/97 shadow-[0_-4px_16px_rgba(14,12,11,0.08)] backdrop-blur lg:hidden"
     >
       <a
         href={`tel:${siteConfig.phoneTel}`}
-        className="flex flex-1 flex-col items-center justify-center gap-1 border-r border-charcoal/10 text-[10.5px] font-bold uppercase tracking-wide text-maroon transition-colors duration-200 active:bg-maroon/5"
+        className="flex min-w-0 min-h-16 flex-1 flex-col items-center justify-center gap-1 border-r border-charcoal/10 text-[11px] font-bold uppercase tracking-wide text-maroon transition-colors duration-200 active:bg-maroon/5"
       >
         <PhoneIcon className="h-[18px] w-[18px] stroke-maroon" />
         Call
       </a>
       <Link
         href="/personal-insurance"
-        className={`flex flex-1 flex-col items-center justify-center gap-1 border-r border-charcoal/10 text-[10.5px] font-bold uppercase tracking-wide transition-colors duration-200 active:bg-maroon/5 ${
+        className={`flex min-w-0 min-h-16 flex-1 flex-col items-center justify-center gap-1 border-r border-charcoal/10 text-[11px] font-bold uppercase tracking-wide transition-colors duration-200 active:bg-maroon/5 ${
           pathname === "/personal-insurance" ? "text-maroon" : "text-maroon/60"
         }`}
       >
@@ -33,7 +33,7 @@ export default function MobileActionBar() {
       </Link>
       <Link
         href="/business-insurance"
-        className={`flex flex-1 flex-col items-center justify-center gap-1 border-r border-charcoal/10 text-[10.5px] font-bold uppercase tracking-wide transition-colors duration-200 active:bg-maroon/5 ${
+        className={`flex min-w-0 min-h-16 flex-1 flex-col items-center justify-center gap-1 border-r border-charcoal/10 text-[11px] font-bold uppercase tracking-wide transition-colors duration-200 active:bg-maroon/5 ${
           pathname === "/business-insurance" ? "text-maroon" : "text-maroon/60"
         }`}
       >
@@ -41,8 +41,8 @@ export default function MobileActionBar() {
         Business
       </Link>
       <Link
-        href="/contact#quote"
-        className="flex flex-1 flex-col items-center justify-center gap-1 bg-gradient-to-br from-gold-light to-gold text-[10.5px] font-bold uppercase tracking-wide text-maroon-deep transition-transform duration-200 active:scale-95"
+        href={pathname === "/business-insurance" ? "/contact?protecting=business#quote" : "/contact#quote"}
+        className="flex min-w-0 min-h-16 flex-1 flex-col items-center justify-center gap-1 bg-gold text-[11px] font-bold uppercase tracking-wide text-maroon-deep transition-transform duration-200 active:scale-95"
       >
         Get a Quote
       </Link>

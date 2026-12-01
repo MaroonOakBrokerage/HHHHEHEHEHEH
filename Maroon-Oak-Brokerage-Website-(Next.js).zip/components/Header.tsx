@@ -6,7 +6,7 @@ export default function Header() {
   return (
     <>
       <div className="border-b border-gold/30 bg-[#5B0B1F] text-white">
-        <div className="mx-auto flex min-h-10 max-w-[1600px] items-center justify-between px-5 text-[11px] font-semibold uppercase tracking-[0.24em] lg:px-8">
+        <div className="mx-auto flex min-h-10 max-w-[1600px] items-center justify-between px-5 text-[11px] font-semibold uppercase tracking-[0.08em] md:tracking-[0.24em] lg:px-8">
           <span>Aggie-Founded • Texas-Rooted • Client-Focused</span>
 
           <span className="hidden md:block">
@@ -16,7 +16,7 @@ export default function Header() {
       </div>
 
       <header className="border-b border-white/10 bg-[#111820] text-white">
-        <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center gap-5 px-5 lg:min-h-[112px] lg:px-8">
+        <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center gap-2 px-4 lg:gap-5 lg:min-h-[112px] lg:px-8">
           <Link href="/" className="shrink-0">
             <Image
               src="/logo-horizontal.png"
@@ -24,7 +24,7 @@ export default function Header() {
               width={520}
               height={140}
               priority
-              className="h-auto w-[170px] object-contain sm:w-[200px] xl:w-[270px]"
+              className="h-auto w-[150px] xs:w-[170px] object-contain sm:w-[200px] xl:w-[270px]"
             />
           </Link>
 

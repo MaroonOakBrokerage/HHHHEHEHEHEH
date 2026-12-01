@@ -100,6 +100,8 @@ export default function QuoteForm() {
     // Duplicate-submission guard.
     if (status === "submitting" || submittedOnce) return;
 
+    if (step === 1) { setStep(2); return; }
+    if (step === 2) { goToReview(); return; }
     const form = e.currentTarget;
     const required = ["name", "email", "phone", "zip", ...(protecting === "business" ? ["businessName"] : [])];
     for (const field of required) {
@@ -176,7 +178,7 @@ export default function QuoteForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-lg border border-gold/30 bg-white p-9 text-center">
+      <div className="rounded-lg border border-gold/30 bg-white p-4 sm:p-9 text-center">
         <h3 className="mb-2 font-serif text-xl font-semibold text-maroon">Thank You!</h3>
         <p className="font-sans text-[15px] text-[#55504a]">
           Your request has been delivered to our team. We will be in touch as soon as possible.
@@ -186,18 +188,18 @@ export default function QuoteForm() {
   }
 
   const inputClass =
-    "w-full rounded border border-maroon/20 bg-stone px-3.5 py-3 text-[14.5px] focus:border-maroon focus:outline-none";
+    "w-full rounded border border-maroon/20 bg-stone px-3.5 py-3 text-base focus:border-maroon focus:ring-2 focus:ring-maroon/30 focus:outline-none";
   const labelClass = "mb-1.5 mt-4 block text-xs font-bold uppercase tracking-wide text-maroon";
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="relative rounded-lg border border-charcoal/10 bg-white p-9" noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} className="relative rounded-lg border border-charcoal/10 bg-white p-4 sm:p-9" noValidate>
       <h3 className="mb-1.5 font-serif text-xl font-semibold text-maroon">Request a Quote</h3>
       <p className="mb-1.5 font-sans text-sm text-[#8a8178]">
         Tell us a bit about what you need. Our team will review your information and follow up.
       </p>
 
       {/* Step indicator */}
-      <div className="mb-2 mt-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-[#8a8178]">
+      <div className="mb-2 mt-5 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-[#8a8178]">
         <span className={step >= 1 ? "text-maroon" : ""}>1. What You Need</span>
         <span aria-hidden="true">&rarr;</span>
         <span className={step >= 2 ? "text-maroon" : ""}>2. Details</span>
@@ -248,25 +250,25 @@ export default function QuoteForm() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="name">Full Name</label>
-            <input id="name" name="name" type="text" required placeholder="Your name" className={inputClass} />
+            <input id="name" name="name" autoComplete="name" type="text" required placeholder="Your name" className={inputClass} />
           </div>
           {protecting === "business" && (
             <div>
               <label className={labelClass} htmlFor="businessName">Business Name</label>
-              <input id="businessName" name="businessName" type="text" required placeholder="Business name" className={inputClass} />
+              <input id="businessName" name="businessName" autoComplete="organization" type="text" required placeholder="Business name" className={inputClass} />
             </div>
           )}
           <div>
             <label className={labelClass} htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" required placeholder="you@email.com" className={inputClass} />
+            <input id="email" name="email" autoComplete="email" type="email" required placeholder="you@email.com" className={inputClass} />
           </div>
           <div>
             <label className={labelClass} htmlFor="phone">Phone</label>
-            <input id="phone" name="phone" type="tel" required minLength={10} placeholder="(737) 555-0100" className={inputClass} />
+            <input id="phone" name="phone" autoComplete="tel" type="tel" required minLength={10} placeholder="(737) 555-0100" className={inputClass} />
           </div>
           <div>
             <label className={labelClass} htmlFor="zip">ZIP Code</label>
-            <input id="zip" name="zip" type="text" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} required placeholder="78701" className={inputClass} />
+            <input id="zip" name="zip" autoComplete="postal-code" type="text" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} required placeholder="78701" className={inputClass} />
           </div>
 
           {protecting === "business" && (
@@ -303,10 +305,10 @@ export default function QuoteForm() {
 
         <fieldset className="mt-4">
           <legend className={labelClass.replace("mt-4 ", "")}>Coverage Needed</legend>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-2 rounded border border-maroon/10 bg-stone p-3.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-3 min-[380px]:grid-cols-2 gap-y-2 rounded border border-maroon/10 bg-stone p-3.5 sm:grid-cols-3">
             {coverageOptions.map((opt) => (
-              <label key={opt} className="flex items-center gap-2 text-[13px] text-charcoal">
-                <input type="checkbox" name="coverageNeeded" value={opt} className="h-3.5 w-3.5 accent-maroon" />
+              <label key={opt} className="flex min-h-11 items-center gap-2 text-sm text-charcoal">
+                <input type="checkbox" name="coverageNeeded" value={opt} className="h-5 w-5 shrink-0 accent-maroon" />
                 {opt}
               </label>
             ))}
@@ -353,8 +355,8 @@ export default function QuoteForm() {
             <textarea
               id="operationsDescription"
               name="operationsDescription"
-              placeholder="Tell us briefly what your business does..."
-              className="min-h-[90px] w-full rounded border border-maroon/20 bg-stone px-3.5 py-3 text-[14.5px] focus:border-maroon focus:outline-none"
+              placeholder="Briefly describe your business (optional)"
+              className="min-h-[90px] w-full rounded border border-maroon/20 bg-stone px-3.5 py-3 text-base focus:border-maroon focus:outline-none"
             />
           </>
         ) : null}
@@ -363,8 +365,8 @@ export default function QuoteForm() {
         <textarea
           id="notes"
           name="notes"
-          placeholder="Tell us a bit about your situation..."
-          className="min-h-[90px] w-full rounded border border-maroon/20 bg-stone px-3.5 py-3 text-[14.5px] focus:border-maroon focus:outline-none"
+          placeholder="Optional — do not include sensitive personal information."
+          className="min-h-[90px] w-full rounded border border-maroon/20 bg-stone px-3.5 py-3 text-base focus:border-maroon focus:outline-none"
         />
 
         <div className="mt-6 flex gap-3">
@@ -384,10 +386,10 @@ export default function QuoteForm() {
             <h4 className="mb-3 font-serif text-[15px] font-semibold text-maroon">Review Your Request</h4>
             <dl className="space-y-1.5 font-sans text-[13.5px] text-[#55504a]">
               <div className="flex justify-between gap-4"><dt className="font-semibold">Protecting</dt><dd className="capitalize">{protecting}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="font-semibold">Name</dt><dd>{review.name || "—"}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="font-semibold">Email</dt><dd>{review.email || "—"}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="font-semibold">Phone</dt><dd>{review.phone || "—"}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="font-semibold">ZIP</dt><dd>{review.zip || "—"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="font-semibold">Name</dt><dd className="min-w-0 break-all text-right">{review.name || "—"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="font-semibold">Email</dt><dd className="min-w-0 break-all text-right">{review.email || "—"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="font-semibold">Phone</dt><dd className="min-w-0 break-all text-right">{review.phone || "—"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="font-semibold">ZIP</dt><dd className="min-w-0 break-all text-right">{review.zip || "—"}</dd></div>
             </dl>
           </div>
         )}
