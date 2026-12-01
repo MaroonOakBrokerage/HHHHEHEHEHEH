@@ -100,6 +100,8 @@ export default function QuoteForm() {
     // Duplicate-submission guard.
     if (status === "submitting" || submittedOnce) return;
 
+    if (step === 1) { setStep(2); return; }
+    if (step === 2) { goToReview(); return; }
     const form = e.currentTarget;
     const required = ["name", "email", "phone", "zip", ...(protecting === "business" ? ["businessName"] : [])];
     for (const field of required) {
@@ -110,8 +112,6 @@ export default function QuoteForm() {
         return;
       }
     }
-    if (step === 1) { setStep(2); return; }
-    if (step === 2) { goToReview(); return; }
     const formData = new FormData(form);
 
     // Honeypot spam trap — real users never fill this hidden field.
