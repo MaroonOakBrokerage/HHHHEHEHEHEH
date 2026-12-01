@@ -58,8 +58,8 @@ function BigCard({
         sizes="(max-width: 1024px) 100vw, 50vw"
         className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10 transition-opacity duration-500 group-hover:from-ink/95" />
-      <span className="absolute bottom-2.5 right-3 z-10 text-[9px] text-white/45">Photo: {image.credit}</span>
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-black/80 to-black/30 transition-opacity duration-500 group-hover:from-ink/95" />
+      <span className="absolute bottom-2.5 right-3 z-10 text-[9px] text-white/80">Photo: {image.credit}</span>
 
       <div className="relative z-10 ml-8 mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-maroon shadow-md md:ml-10">
         <Icon className="h-6 w-6 stroke-stone" />
@@ -70,17 +70,17 @@ function BigCard({
         <h3 className="mb-3 font-serif text-[30px] font-semibold leading-tight text-stone md:text-[34px]">
           {title}
         </h3>
-        <p className="mb-6 max-w-[380px] font-sans text-[14.5px] leading-relaxed text-stone/78">{description}</p>
+        <p className="mb-6 max-w-[380px] font-sans text-[14.5px] leading-relaxed text-white">{description}</p>
         <Link
           href={href}
-          className="mb-8 inline-flex items-center gap-2 rounded border border-stone/35 px-6 py-3 text-[12.5px] font-bold uppercase tracking-wide text-stone transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:bg-gold/10"
+          className="mb-8 inline-flex items-center gap-2 rounded border border-white/70 px-6 py-3 text-[12.5px] font-bold uppercase tracking-wide text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:bg-gold/10"
         >
           {ctaLabel}
         </Link>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-stone/15 pt-6">
           {items.map(({ label, Icon: ItemIcon }) => (
-            <div key={label} className="flex items-center gap-1.5 text-[11.5px] font-medium text-stone/70">
+            <div key={label} className="flex items-center gap-1.5 text-[11.5px] font-medium text-white">
               {ItemIcon ? (
                 <ItemIcon className="h-4 w-4 stroke-gold/80" />
               ) : (

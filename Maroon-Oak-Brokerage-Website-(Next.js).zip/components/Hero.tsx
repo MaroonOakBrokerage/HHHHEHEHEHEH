@@ -14,7 +14,7 @@ export default function Hero() {
         <Image src={heroImages.homeExterior.url} alt="" fill priority sizes="100vw" className={`object-cover transition-opacity duration-500 motion-reduce:transition-none ${business ? "opacity-0" : "opacity-100"}`} />
         <Image src={heroImages.contractorSite.url} alt="" fill sizes="100vw" className={`object-cover transition-opacity duration-500 motion-reduce:transition-none ${business ? "opacity-100" : "opacity-0"}`} />
       </div>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(24,10,17,0.95)_0%,rgba(50,10,24,0.87)_48%,rgba(10,14,19,0.64)_100%)]" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(24,10,17,0.96),rgba(24,10,17,0.86))] lg:bg-[linear-gradient(100deg,rgba(24,10,17,0.95)_0%,rgba(50,10,24,0.87)_48%,rgba(10,14,19,0.64)_100%)]" />
       <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-7 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:px-8">
         <div>
           <p className="mb-6 inline-flex border border-gold/60 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-gold">{siteConfig.heritage.badge}</p>

@@ -19,3 +19,10 @@
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   @media (max-width: 767px) { input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px; min-width: 0; max-width: 100%; } }
 }
+
+/* Keep small gold labels readable on light surfaces. */
+@media (max-width: 767px) {
+  .text-gold-dim { color: #76551c; }
+  .premium-panel { color: #fff; }
+  .premium-panel :is(.text-charcoal, .text-maroon, .text-gold-dim) { color: #f5e9d2; }
+}
