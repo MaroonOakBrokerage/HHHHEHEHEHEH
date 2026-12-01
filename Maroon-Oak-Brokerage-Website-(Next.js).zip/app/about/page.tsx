@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 
 import CTASection from "@/components/CTASection";
 import ContinueExploring from "@/components/ContinueExploring";
@@ -60,7 +59,7 @@ export default function AboutPage() {
             <p className="mb-4 font-sans text-[16.5px] leading-relaxed text-[#55504a]">
               Every recommendation begins with listening, because the best
               protection starts with understanding. As an independent
-              brokerage, we work with multiple insurance carriers to provide
+              brokerage, we evaluate available insurance options to recommend
               customized insurance solutions instead of one-size-fits-all
               policies.
             </p>
@@ -201,48 +200,18 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Team */}
-      <section className="bg-stone py-24">
-        <div className="mx-auto max-w-[1280px] px-6 sm:px-8">
-          <Reveal>
-            <p className="mb-4 text-center text-xs font-bold uppercase tracking-[3px] text-gold-dim">
-              Our Team
-            </p>
-
-            <h2 className="mx-auto mb-14 max-w-[720px] text-center font-serif text-3xl font-semibold text-maroon md:text-[38px]">
-              Meet the People Behind Maroon Oak
-            </h2>
-          </Reveal>
-
-          <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-5">
-            {team.map((member, index) => (
-              <Reveal
-                key={member.name}
-                delay={index * 80}
-                className="group text-center"
-              >
-                <div className="relative mx-auto mb-5 h-32 w-32 overflow-hidden rounded-full border-4 border-white shadow-xl ring-2 ring-gold/25 transition duration-300 group-hover:-translate-y-1 group-hover:scale-[1.03] sm:h-36 sm:w-36">
-                  <Image
-                    src={member.image}
-                    alt={`${member.name}, ${member.role}`}
-                    fill
-                    sizes="(max-width: 640px) 128px, 144px"
-                    className="object-cover object-[center_18%] transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-
-                <h3 className="mb-1 font-serif text-lg font-semibold text-maroon sm:text-xl">
-                  {member.name}
-                </h3>
-
-                <div className="mb-3 min-h-[32px] text-[11px] font-bold uppercase leading-snug tracking-[0.12em] text-gold-dim">
-                  {member.role}
-                </div>
-
-                <p className="mx-auto max-w-[220px] font-sans text-[13px] leading-relaxed text-[#55504a]">
-                  {member.description}
-                </p>
-              </Reveal>
+      <section className="bg-stone py-16 md:py-24" aria-labelledby="about-team-title">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-gold-dim">Our Team</p>
+          <h2 id="about-team-title" className="mb-5 font-serif text-3xl font-semibold text-maroon md:text-[38px]">Meet the People Behind Maroon Oak</h2>
+          <p className="mb-10 max-w-[720px] text-sm leading-7 text-[#55504a]">Our team is committed to thoughtful guidance, clear communication, and relationships that last.</p>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {team.map((member) => (
+              <article key={member.name} className="border-t-2 border-gold bg-white px-6 py-7">
+                <h3 className="font-serif text-xl font-semibold text-maroon">{member.name}</h3>
+                <p className="mt-2 text-xs font-bold uppercase tracking-wider text-gold-dim">{member.role}</p>
+                <p className="mt-5 text-[14px] leading-7 text-[#55504a]">{member.description}</p>
+              </article>
             ))}
           </div>
         </div>

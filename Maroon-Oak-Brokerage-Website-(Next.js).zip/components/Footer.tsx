@@ -1,14 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/lib/data";
-import { FacebookIcon, InstagramIcon, LinkedinIcon, GoogleIcon } from "./Icons";
-
-const socialLinks = [
-  { label: "Facebook", Icon: FacebookIcon },
-  { label: "Instagram", Icon: InstagramIcon },
-  { label: "LinkedIn", Icon: LinkedinIcon },
-  { label: "Google Business Profile", Icon: GoogleIcon },
-];
 
 export default function Footer() {
   return (
@@ -31,17 +23,9 @@ export default function Footer() {
               not transactions. We protect what matters most by understanding our clients first.
             </p>
             <p className="max-w-[280px] text-[13px] leading-relaxed text-stone/55">{siteConfig.serviceAreaShort}</p>
-            <div className="mt-4 flex gap-2.5">
-              {socialLinks.map(({ label, Icon }) => (
-                <a
-                  key={label}
-                  href="#"
-                  aria-label={label}
-                  className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-stone/20 transition-colors duration-200 hover:border-gold [&_svg]:hover:stroke-gold"
-                >
-                  <Icon className="w-3.5 h-3.5 stroke-stone/80" />
-                </a>
-              ))}
+            <div className="mt-5 space-y-2 text-sm">
+              <a href={`tel:${siteConfig.phoneTel}`} className="block text-white hover:text-gold">{siteConfig.phoneDisplay}</a>
+              <a href={`mailto:${siteConfig.email}`} className="block break-all text-white hover:text-gold">{siteConfig.email}</a>
             </div>
           </div>
 
@@ -81,7 +65,7 @@ export default function Footer() {
           <div className="flex flex-wrap gap-5">
             <Link href="/privacy" className="transition-colors duration-200 hover:text-gold">Privacy</Link>
             <Link href="/terms" className="transition-colors duration-200 hover:text-gold">Terms</Link>
-            <a href="#" className="transition-colors duration-200 hover:text-gold">Licensing Information</a>
+            <Link href="/contact" className="transition-colors duration-200 hover:text-gold">Licensing Questions</Link>
           </div>
         </div>
       </div>

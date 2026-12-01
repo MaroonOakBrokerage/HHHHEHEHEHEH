@@ -8,16 +8,23 @@ import { siteConfig } from "@/lib/data";
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} | Independent Insurance Brokerage in Austin, Texas`,
+    default: `${siteConfig.name} | Texas Personal & Business Insurance Brokerage`,
     template: `%s | ${siteConfig.name}`,
   },
   description:
-    "Maroon Oak Brokerage is an independent personal and commercial insurance brokerage in Austin, Texas. Understanding First. Insurance Second.",
+    "Maroon Oak Brokerage offers personal and commercial insurance guidance for Texans, including home, auto, general liability, and contractor insurance. Understanding First. Insurance Second.",
   keywords: [
-    "Austin insurance broker",
+    "Texas independent insurance brokerage",
+    "Texas personal insurance",
+    "Texas commercial insurance",
+    "Texas plumbing insurance",
+    "Texas workers compensation insurance",
+    "Texas contractor insurance",
     "Texas independent insurance agency",
     "personal insurance Austin",
-    "business insurance Texas",
+    "Texas general liability insurance",
+    "Texas business insurance",
+    "Texas home and auto insurance",
     "Maroon Oak Brokerage",
   ],
   authors: [{ name: siteConfig.name }],

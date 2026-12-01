@@ -3,9 +3,8 @@ import Image from "next/image";
 import Hero from "@/components/Hero";
 import TrustStrip from "@/components/TrustStrip";
 import PersonalCommercialCards from "@/components/PersonalCommercialCards";
-import CarrierLogos from "@/components/CarrierLogos";
 import Button from "@/components/Button";
-import { Card, StatBlock } from "@/components/Card";
+import { Card } from "@/components/Card";
 import ExplorerTiles from "@/components/ExplorerTiles";
 import ProcessSteps from "@/components/ProcessSteps";
 import FAQAccordion from "@/components/FAQAccordion";
@@ -79,8 +78,7 @@ export default function HomePage() {
               icon={<ShieldIcon className="h-6 w-6 stroke-maroon" />}
               title="Independent Advice"
             >
-              Access to multiple carriers means our loyalty is to you, not one
-              insurance company.
+              We explain available coverage options with your needs in mind.
             </Card>
 
             <Card
@@ -138,8 +136,7 @@ export default function HomePage() {
               icon={<HandshakeIcon className="h-6 w-6 stroke-maroon" />}
               title="Independent Advice"
             >
-              Access to multiple carriers means our only loyalty is to you,
-              wherever you are in Texas.
+              We focus on your interests and the coverage options available for your situation.
             </Card>
           </Reveal>
         </div>
@@ -195,8 +192,6 @@ export default function HomePage() {
         <PersonalCommercialCards />
       </div>
 
-      {/* Carrier logo strip */}
-      <CarrierLogos />
 
       {/* Life Events - desktop only */}
       <div className="hidden lg:block">
@@ -256,39 +251,24 @@ export default function HomePage() {
         </ImageSplit>
       </div>
 
-      {/* Meet Maroon Oak */}
-      <ImageSplit
-        image={heroImages.officeMeeting}
-        eyebrow="Meet Maroon Oak"
-        title="Real Advisors, Not a Call Center"
-        ctaLabel="Meet the Team"
-        ctaHref="/about"
-      >
-        <p className="mb-5">
-          Maroon Oak is built and run by licensed advisors who answer the phone
-          themselves &mdash; not a rotating queue of unfamiliar voices.
-        </p>
-
-        <div className="flex flex-wrap gap-4">
-          {team.slice(0, 5).map((member) => (
-            <div key={member.name} className="flex items-center gap-2.5">
-              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-gold/30 shadow-sm">
-                <Image
-                  src={member.image}
-                  alt={member.name}
-                  fill
-                  sizes="36px"
-                  className="object-cover object-top"
-                />
+      {/* Photo-free leadership, preserving existing roles and biographies */}
+      <section className="bg-white py-14 md:py-20" aria-labelledby="leadership-title">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-gold-dim">Our Leadership</p>
+          <h2 id="leadership-title" className="mb-5 font-serif text-3xl font-semibold text-maroon md:text-[38px]">The People Behind Maroon Oak</h2>
+          <p className="mb-9 max-w-2xl text-sm leading-7 text-[#55504a]">A Texas-rooted team focused on understanding your needs and building lasting relationships.</p>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-6 border-t border-maroon/15 pt-7 sm:grid-cols-2 lg:grid-cols-5">
+            {team.map((member) => (
+              <div key={member.name} className="border-l-2 border-gold/70 pl-4">
+                <h3 className="font-serif text-lg font-semibold text-maroon">{member.name}</h3>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-gold-dim">{member.role}</p>
+                <p className="mt-3 text-sm leading-6 text-[#55504a]">{member.description}</p>
               </div>
-
-              <span className="text-[12.5px] font-medium text-charcoal">
-                {member.name}
-              </span>
-            </div>
-          ))}
+            ))}
+          </div>
+          <Link href="/about" className="mt-8 inline-block text-xs font-bold uppercase tracking-wide text-maroon underline decoration-gold underline-offset-8">Meet the Team</Link>
         </div>
-      </ImageSplit>
+      </section>
            {/* Our Story - desktop only */}
       <div className="hidden lg:block">
         <section className="relative overflow-hidden py-24 text-stone">
@@ -333,17 +313,9 @@ export default function HomePage() {
                 </Button>
               </div>
 
-              <div className="grid grid-cols-2 gap-5">
-                <StatBlock value="2026" label="Founded in Austin, Texas" />
-                <StatBlock
-                  value="Texas"
-                  label="Serving clients statewide, remotely"
-                />
-                <StatBlock value="1 Day" label="Response-time standard" />
-                <StatBlock
-                  value="25+"
-                  label="Personal &amp; commercial coverage lines"
-                />
+              <div className="border-l-2 border-gold pl-6">
+                <p className="mb-4 font-serif text-xl leading-relaxed text-white">Our work begins with listening, not selling.</p>
+                <p className="text-sm leading-7 text-white/80">Based in Texas, serving clients remotely across the state.</p>
               </div>
             </div>
           </div>
@@ -409,23 +381,6 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Carrier network */}
-      <section className="bg-white py-12 md:py-24">
-        <div className="mx-auto max-w-[820px] px-5 text-center md:px-8">
-          <p className="mb-3 text-[11px] font-bold uppercase tracking-[3px] text-gold-dim md:mb-4 md:text-xs">
-            Carrier Access
-          </p>
-
-          <h2 className="mb-4 font-serif text-[28px] font-semibold leading-tight text-maroon md:mb-5 md:text-[38px]">
-            Independent Access, Not One Company&rsquo;s Product
-          </h2>
-
-          <p className="font-sans text-[15px] leading-7 text-[#55504a] md:text-[17px]">
-            {siteConfig.carrierStatement}
-          </p>
         </div>
       </section>
 

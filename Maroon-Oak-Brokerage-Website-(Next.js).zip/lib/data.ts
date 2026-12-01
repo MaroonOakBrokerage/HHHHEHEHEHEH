@@ -17,10 +17,9 @@ export const siteConfig = {
     { day: "Sunday", time: "Closed" },
   ],
   serviceAreaShort: "Based in Central Texas and serving clients remotely throughout Texas.",
+  carrierStatement: "Coverage options depend on market access and underwriting. We explain what's available before you make a decision.",
   serviceAreaLong:
     "We work with clients by phone, email, video call, and secure digital tools, making it easy to get help wherever you are in Texas.",
-  carrierStatement:
-    "We work across a growing network of insurance markets to find coverage that fits your needs. Available carriers vary by product, location, underwriting, and eligibility.",
   // Founder heritage — stated once, quietly, in the register of a wealth-management
   // firm acknowledging its roots. Deliberately not sports marketing: no logos, no
   // trademarks, no maroon-and-white "gig 'em" energy. Used on the homepage "Our
@@ -32,28 +31,12 @@ export const siteConfig = {
   },
 };
 
-// Carrier logo strip on the homepage. Maroon Oak is genuinely appointed with
-// each of these carriers — do not add a carrier here unless that's true and
-// current, and do not remove this comment reminder when editing the list.
-// Each /public/carriers/*.svg file is currently a placeholder (a dashed box
-// reading "INSURANCE CARRIER") since real trademarked logo assets can't be
-// generated here. Replace each file with the official agent/producer logo
-// from that carrier's agency portal, keeping the same filename — ideally SVG
-// or a transparent PNG at 2x — and the homepage will pick it up automatically.
-export const carrierPartners = [
-  { name: "Travelers", logo: "/carriers/travelers.svg" },
-  { name: "The Hartford", logo: "/carriers/hartford.svg" },
-  { name: "Progressive", logo: "/carriers/progressive.svg" },
-  { name: "Liberty Mutual", logo: "/carriers/liberty-mutual.svg" },
-  { name: "Nationwide", logo: "/carriers/nationwide.svg" },
-];
-
 // Content for the trust strip directly beneath the homepage hero. Icons are
 // mapped to these by title inside TrustStrip.tsx, keeping this file icon-free.
 export const trustPoints = [
   { title: "People First", description: "We lead with empathy and relationships, not sales." },
   { title: "Tailored Protection", description: "We design coverage around your life or business, not the other way around." },
-  { title: "Independent Advantage", description: "We work for you, comparing top carriers to find the best fit." },
+  { title: "Independent Advantage", description: "We discuss available insurance options based on your needs." },
   { title: "Above the Line", description: "We do the right thing, every time. Always." },
 ];
 
@@ -242,9 +225,9 @@ export const heroImages = {
   },
 
   plumberWorking: {
-    url: "https://unsplash.com/photos/c314Gh8dXAo/download?force=true&w=2200",
-    alt: "Professional plumber repairing pipes inside a building",
-    credit: "Timur Shakerzianov / Unsplash",
+    url: "https://images.pexels.com/photos/29226620/pexels-photo-29226620/free-photo-of-professional-plumber-installing-a-radiator-pipe.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    alt: "Professional plumber using tools to install a radiator pipe",
+    credit: "Sergei Starostin / Pexels",
   },
 
   electricianWorking: {
@@ -632,7 +615,7 @@ export const businessProducts: Product[] = [
     id: "workers-comp",
     name: "Workers' Compensation",
     overview:
-      "Covers medical costs and lost wages for employees injured on the job — and protects your business from related lawsuits.",
+      "Can provide medical benefits and wage replacement for covered workplace injuries, subject to policy terms and Texas workers compensation law.",
     whyLabel: "Who Needs It",
     why: "Any business with employees. Texas doesn't universally mandate workers' comp, but most clients and general contractors require proof of coverage before hiring a subcontractor.",
     optionsLabel: "Coverage Highlights",
@@ -651,12 +634,12 @@ export const businessProducts: Product[] = [
     overview:
       "Covers vehicles owned, leased, or used for business purposes — from a single work truck to a full delivery fleet.",
     whyLabel: "Who Needs It",
-    why: "Any business that owns vehicles, or whose employees drive personal vehicles for work purposes — personal auto policies typically exclude business use entirely.",
+    why: "Any business that owns vehicles, or whose employees drive personal vehicles for work purposes — personal auto policies may restrict or exclude certain business uses.",
     optionsLabel: "Coverage Highlights",
     options: [
       "Liability & physical damage",
       "Hired & non-owned auto coverage",
-      "Cargo coverage",
+      "Cargo coverage where separately endorsed or available",
       "Roadside assistance for fleets",
     ],
     industries: ["Delivery & Logistics", "Contractors", "Field Services", "Real Estate"],
@@ -868,35 +851,30 @@ export const coreValues = [
 
 export const team = [
   {
-    image: "/Team/cole-hindes.jpg",
     name: "Cole Hindes",
     role: "Founder & CEO",
     description:
       "Sets the agency's strategy and standard, and works directly with clients as an advisor.",
   },
   {
-    image: "/Team/cade-edgar.jpg",
-    name: "Cade Edgar",
+    name: "BK",
     role: "Chief Sales Officer",
     description:
       "Leads the sales team and works directly with clients to match coverage to their needs.",
   },
   {
-    image: "/Team/luke-berry.jpg",
     name: "Luke Berry",
     role: "Chief Financial Officer",
     description:
       "Oversees the agency's financial operations, from budgeting to day-to-day accounting.",
   },
   {
-    image: "/Team/nathan-norcross.jpg",
-    name: "Nathan Norcross",
+    name: "Nate Norcross",
     role: "Chief Marketing Officer",
     description:
       "Leads marketing and brand strategy for Maroon Oak Brokerage.",
   },
   {
-    image: "/Team/niko-kundivich.jpg",
     name: "Niko Kundivich",
     role: "Chief Operating Officer",
     description:
@@ -910,7 +888,7 @@ export const whatYouCanExpect = [
   { title: "Clear Explanations", description: "Plain-language answers about your coverage — no jargon, no pressure." },
   { title: "Honest Recommendations", description: "We tell you what's actually best for your situation, even when it isn't the biggest premium." },
   { title: "One Point of Contact", description: "A real advisor who knows your account — not a call center or a rotating queue." },
-  { title: "Prompt Communication", description: "A one business day response standard, every time you reach out." },
+  { title: "Prompt Communication", description: "We aim to respond promptly and keep you informed of next steps." },
   { title: "Proactive Renewal Reviews", description: "We review your coverage at renewal instead of letting it run on autopilot." },
   { title: "Help Navigating Claims", description: "Support understanding your policy and the claims process whenever you need it." },
 ];
@@ -918,15 +896,15 @@ export const whatYouCanExpect = [
 export const homeFaqs = [
   {
     q: "Is Maroon Oak an insurance company or an agency?",
-    a: "We're an independent brokerage, not a carrier. That means we shop your coverage across multiple carriers and represent your interests — not any single company's product line.",
+    a: "We're an independent brokerage, not a carrier. That means our recommendations can focus on your needs rather than just one insurer's product line. Available markets vary.",
   },
   {
     q: "Does it cost more to work with an independent brokerage?",
-    a: "No. Premiums are set by the carrier, not the broker. Working with us costs the same as going direct — except you get a real advisor shopping the market on your behalf.",
+    a: "Not necessarily. Insurance premiums, fees, and available options vary. We can explain costs and compare available terms before you choose.",
   },
   {
     q: "How fast will I hear back after requesting a quote?",
-    a: "Within one business day, every time. That's a standard we hold ourselves to, not just a goal.",
+    a: "We aim to respond promptly during business hours. For urgent questions, call or email us directly.",
   },
   {
     q: "What happens if I need to file a claim?",
@@ -1186,6 +1164,6 @@ export const explorerTiles = [
 export const processSteps = [
   { title: "Tell Us What You Need", description: "Start with a quick conversation or a short form — no pressure, no obligation." },
   { title: "We Learn About Your Situation", description: "We ask questions before we recommend anything, so coverage actually fits your life or business." },
-  { title: "We Compare Available Options", description: "We shop across our carrier network to find coverage that matches your needs and budget." },
+  { title: "We Compare Available Options", description: "We review coverage options available for your needs and budget." },
   { title: "You Choose With Confidence", description: "We explain the trade-offs in plain language so you can make the decision that's right for you." },
 ];

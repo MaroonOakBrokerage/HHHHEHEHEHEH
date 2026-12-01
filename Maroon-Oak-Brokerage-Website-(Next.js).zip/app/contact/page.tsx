@@ -4,24 +4,24 @@ import QuoteForm from "@/components/QuoteForm";
 import FAQAccordion from "@/components/FAQAccordion";
 import ImageSplit from "@/components/ImageSplit";
 import ContinueExploring from "@/components/ContinueExploring";
-import { PhoneIcon, MailIcon, ClockIcon, FacebookIcon, InstagramIcon, LinkedinIcon, GoogleIcon, CheckCircleIcon } from "@/components/Icons";
+import { PhoneIcon, MailIcon, ClockIcon, CheckCircleIcon } from "@/components/Icons";
 import { siteConfig, heroImages } from "@/lib/data";
 
 const whatHappensNext = [
   { title: "We Review Your Request", description: "A licensed advisor reads through what you've shared — no automated quote spit back at you." },
-  { title: "We Reach Out", description: "By your preferred contact method, within one business day, every time." },
+  { title: "We Reach Out", description: "By your preferred contact method, as promptly as possible during business hours." },
   { title: "You Get Clear Options", description: "Real coverage options explained in plain language, so you can decide with confidence." },
 ];
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Contact Maroon Oak Brokerage for a personal or business insurance quote. Call, email, or fill out our form — a licensed advisor responds within one business day.",
+    "Contact Maroon Oak Brokerage for a personal or business insurance quote. Call, email, or fill out our form — a licensed advisor responds as soon as possible.",
   alternates: { canonical: "/contact" },
 };
 
 const contactFaqs = [
-  { q: "How quickly will someone respond?", a: "Within one business day, every time — that's our standard, not just a goal." },
+  { q: "How quickly will someone respond?", a: "We aim to reply promptly during business hours. Please call us for time-sensitive needs." },
   { q: "Do I need to have my current policy info ready?", a: "It helps, but it's not required. If you have a current declarations page handy, bring it — otherwise we can work from what you know." },
   { q: "Is requesting a quote free?", a: "Yes, always — there's no cost or obligation to get a quote or ask questions." },
   { q: "Need to file a claim instead?", a: "Head to our Claims page — claims are filed directly with the carrier your policy is written through." },
@@ -109,17 +109,7 @@ export default function ContactPage() {
                   <p className="font-sans text-[13px] text-[#55504a]">{siteConfig.serviceAreaLong}</p>
                 </div>
 
-                <div className="mt-5 flex gap-2.5">
-                  {[FacebookIcon, InstagramIcon, LinkedinIcon, GoogleIcon].map((Icon, i) => (
-                    <a
-                      key={i}
-                      href="#"
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-charcoal/10 transition-colors duration-200 hover:border-maroon hover:bg-maroon [&_svg]:hover:stroke-stone"
-                    >
-                      <Icon className="h-4 w-4 stroke-maroon" />
-                    </a>
-                  ))}
-                </div>
+
               </div>
             </div>
 
