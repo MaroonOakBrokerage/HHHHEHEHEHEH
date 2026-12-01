@@ -52,7 +52,7 @@ export default function BusinessInsurancePage() {
               <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-gold-dim">Trade Specialty</p>
               <h2 className="mb-5 font-serif text-3xl font-semibold text-maroon">Insurance for Texas Plumbing Contractors</h2>
               <p className="mb-5 leading-7 text-[#55504a]">From service calls to larger installations, plumbing contractors face exposures involving property damage, completed operations, work vehicles, tools, and employees. We will discuss how your contracts and operations affect the protection you may need.</p>
-              <p className="mb-6 text-sm leading-6 text-[#55504a]">Potential options include general liability, commercial auto, workers' compensation, inland marine, and umbrella liability. Availability, terms, exclusions, and limits depend on the insurer and underwriting.</p>
+              <p className="mb-6 text-sm leading-6 text-[#55504a]">Potential options include general liability, commercial auto, workers&apos; compensation, inland marine, and umbrella liability. Availability, terms, exclusions, and limits depend on the insurer and underwriting.</p>
               <a href="/contact?protecting=business&coverage=General+Liability#quote" className="inline-flex min-h-12 items-center bg-maroon px-6 py-3 text-xs font-bold uppercase tracking-wide text-white hover:bg-maroon-light">Request a Plumbing Insurance Quote</a>
               <p className="mt-3 text-xs text-[#77716b]">Image: Sergei Starostin / Pexels</p>
             </div>
