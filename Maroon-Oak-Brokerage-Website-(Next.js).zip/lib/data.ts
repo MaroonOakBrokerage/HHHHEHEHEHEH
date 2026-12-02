@@ -20,14 +20,11 @@ export const siteConfig = {
   carrierStatement: "Coverage options depend on market access and underwriting. We explain what's available before you make a decision.",
   serviceAreaLong:
     "We work with clients by phone, email, video call, and secure digital tools, making it easy to get help wherever you are in Texas.",
-  // Founder heritage — stated once, quietly, in the register of a wealth-management
-  // firm acknowledging its roots. Deliberately not sports marketing: no logos, no
-  // trademarks, no maroon-and-white "gig 'em" energy. Used on the homepage "Our
-  // Story" band and the About page founder section only.
+  // Brand values used on the homepage and About page.
   heritage: {
-    badge: "Aggie-Founded • Texas-Rooted",
-    line: "Aggie-Founded. Texas-Rooted. Client-Focused.",
-    note: "Maroon Oak was founded with Aggie values at its core — integrity, selfless service, leadership, and excellence — brought into every client relationship.",
+    badge: "Texas-Rooted",
+    line: "Texas-Rooted. Client-Focused.",
+    note: "Maroon Oak was founded with core values — integrity, selfless service, leadership, and excellence — brought into every client relationship.",
   },
 };
 
