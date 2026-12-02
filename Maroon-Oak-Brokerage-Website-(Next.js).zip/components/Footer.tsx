@@ -19,7 +19,7 @@ export default function Footer() {
             </div>
             <p className="mb-4 font-serif italic text-[14.5px] text-gold">{siteConfig.tagline}</p>
             <p className="mb-3 max-w-[280px] text-[13px] leading-relaxed">
-              Maroon Oak Brokerage is an Aggie-founded independent insurance brokerage built on relationships,
+              Maroon Oak Brokerage is an independent insurance brokerage built on relationships,
               not transactions. We protect what matters most by understanding our clients first.
             </p>
             <p className="max-w-[280px] text-[13px] leading-relaxed text-[#e7ded2]">{siteConfig.serviceAreaShort}</p>
