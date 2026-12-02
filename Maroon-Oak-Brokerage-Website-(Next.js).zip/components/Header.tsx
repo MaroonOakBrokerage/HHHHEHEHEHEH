@@ -7,7 +7,7 @@ export default function Header() {
     <>
       <div className="border-b border-gold/30 bg-[#5B0B1F] text-white">
         <div className="mx-auto flex min-h-10 max-w-[1600px] items-center justify-between px-5 text-[11px] font-semibold uppercase tracking-[0.08em] md:tracking-[0.24em] lg:px-8">
-          <span>Aggie-Founded • Texas-Rooted • Client-Focused</span>
+          <span>Texas-Rooted • Client-Focused</span>
 
           <span className="hidden md:block">
             Independent Insurance Brokerage
