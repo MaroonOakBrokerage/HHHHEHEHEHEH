@@ -44,7 +44,8 @@ export const metadata: Metadata = {
     images: ["/logo-primary.png"],
   },
   icons: {
-    icon: [{ url: "/favicon.ico", sizes: "32x32 64x64" }],
+    icon: [{ url: "/favicon.png", sizes: "96x96", type: "image/png" }],
+    shortcut: "/favicon.ico",
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   robots: {
