@@ -58,9 +58,11 @@ export default function QuoteForm() {
   }, []);
 
   useEffect(() => {
-    if (mounted.current) titleRef.current?.focus({ preventScroll: true });
+    if (mounted.current) titleRef.current?.focus();
     mounted.current = true;
-  }, [step, status]);
+  }, [step]);
+
+  useEffect(() => { if (status === "success") titleRef.current?.focus(); }, [status]);
 
   function update<K extends keyof Details>(key: K, value: Details[K]) {
     setDetails((old) => ({ ...old, [key]: value }));
@@ -126,7 +128,7 @@ export default function QuoteForm() {
     return <div className="min-w-0">
       <label htmlFor={`quote-${key}`} className="mb-2 block text-sm font-semibold text-maroon">{label}{required ? <span className="ml-1 text-gold-dim" aria-hidden="true">*</span> : <span className="ml-1 font-normal text-[#70675f]">(optional)</span>}</label>
       <input id={`quote-${key}`} name={key} type={type} autoComplete={autoComplete} required={required}
-        value={String(details[key])} maxLength={key === "zip" ? 5 : key === "email" ? 254 : 160}
+        value={String(details[key])} maxLength={key === "zip" ? 5 : key === "email" ? 254 : key === "phone" ? 40 : key === "name" ? 120 : 160}
         inputMode={key === "zip" ? "numeric" : undefined}
         aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `error-${key}` : undefined}
         onChange={(e) => update(key, e.target.value)} className={fieldClass} />

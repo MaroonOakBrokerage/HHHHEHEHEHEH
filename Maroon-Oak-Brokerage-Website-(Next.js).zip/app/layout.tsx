@@ -43,6 +43,10 @@ export const metadata: Metadata = {
     description: "Understanding First. Insurance Second.",
     images: ["/logo-primary.png"],
   },
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "32x32 64x64" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   robots: {
     index: true,
     follow: true,

@@ -10,11 +10,11 @@ export default function Footer() {
           <div>
             <div className="mb-4 flex items-center gap-2.5">
               <Image
-                src="/logo-icon-white.png"
+                src="/logo-circle.png"
                 alt="Maroon Oak Brokerage"
-                width={140}
-                height={112}
-                className="h-9 w-auto"
+                width={256}
+                height={256}
+                className="h-24 w-24 object-contain"
               />
             </div>
             <p className="mb-4 font-serif italic text-[14.5px] text-gold">{siteConfig.tagline}</p>
