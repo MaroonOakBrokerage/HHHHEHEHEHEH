@@ -30,7 +30,6 @@ import {
   processSteps,
   lifeEvents,
   industries,
-  team,
   siteConfig,
 } from "@/lib/data";
 
@@ -251,24 +250,6 @@ export default function HomePage() {
         </ImageSplit>
       </div>
 
-      {/* Photo-free leadership, preserving existing roles and biographies */}
-      <section className="bg-white py-14 md:py-20" aria-labelledby="leadership-title">
-        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-gold-dim">Our Leadership</p>
-          <h2 id="leadership-title" className="mb-5 font-serif text-3xl font-semibold text-maroon md:text-[38px]">The People Behind Maroon Oak</h2>
-          <p className="mb-9 max-w-2xl text-sm leading-7 text-[#55504a]">A Texas-rooted team focused on understanding your needs and building lasting relationships.</p>
-          <div className="grid grid-cols-1 gap-x-6 gap-y-6 border-t border-maroon/15 pt-7 sm:grid-cols-2 lg:grid-cols-5">
-            {team.map((member) => (
-              <div key={member.name} className="border-l-2 border-gold/70 pl-4">
-                <h3 className="font-serif text-lg font-semibold text-maroon">{member.name}</h3>
-                <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-gold-dim">{member.role}</p>
-                <p className="mt-3 text-sm leading-6 text-[#55504a]">{member.description}</p>
-              </div>
-            ))}
-          </div>
-          <Link href="/about" className="mt-8 inline-block text-xs font-bold uppercase tracking-wide text-maroon underline decoration-gold underline-offset-8">Meet the Team</Link>
-        </div>
-      </section>
            {/* Our Story - desktop only */}
       <div className="hidden lg:block">
         <section className="relative overflow-hidden py-24 text-stone">
