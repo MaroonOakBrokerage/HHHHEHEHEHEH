@@ -38,6 +38,14 @@ export default function QuoteForm() {
   const mounted = useRef(false);
   const submissionId = useRef("");
   const options = kind === "personal" ? personalCoverageOptions : businessCoverageOptions;
+  const emailFallback = `mailto:info@maroonoakbrokerage.com?subject=${encodeURIComponent(`${kind === "business" ? "Business" : "Personal"} insurance quote request`)}&body=${encodeURIComponent([
+    `Name: ${details.name}`, `Email: ${details.email}`, `Phone: ${details.phone}`, `ZIP: ${details.zip}`,
+    ...(kind === "business" ? [`Business: ${details.businessName}`, `Industry: ${details.industry}`] : []),
+    `Coverage: ${coverage.join(", ")}`, `Preferred contact: ${details.preferredContactMethod}`,
+    ...(details.currentCarrier ? [`Current insurer: ${details.currentCarrier}`] : []),
+    ...(details.renewalDate ? [`Start / renewal: ${details.renewalDate}`] : []),
+    ...(details.notes ? [`Notes: ${details.notes.slice(0, 600)}${details.notes.length > 600 ? " (additional notes can be added here)" : ""}`] : []),
+  ].join("\n"))}`;
 
   useEffect(() => {
     submissionId.current = crypto.randomUUID();
@@ -195,7 +203,7 @@ export default function QuoteForm() {
         {errors.consent && <p id="error-consent" role="alert" className="mt-2 text-sm text-red-800">{errors.consent}</p>}
         <p className="mt-3 text-xs leading-5 text-[#70675f]">A quote request does not bind coverage or change an existing policy.</p>
       </div>}
-      {message && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-900">{message}<p className="mt-2"><a className="font-bold underline" href="tel:+17374778228">Call 737-477-8228</a> or <a className="font-bold underline" href="mailto:info@maroonoakbrokerage.com">email our team</a>.</p></div>}
+      {message && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-900">{message}<p className="mt-2"><a className="font-bold underline" href="tel:+17374778228">Call 737-477-8228</a> or <a className="font-bold underline" href={emailFallback}>email this request instead</a>.</p><p className="mt-2 text-xs">The email option opens a draft in your email app. Review it and press Send to deliver it.</p></div>}
       <div className="mt-7 flex gap-3 border-t border-maroon/10 pt-6">
         {step > 1 && <button type="button" disabled={status === "sending"} onClick={() => { setStep((step - 1) as Step); setErrors({}); setMessage(""); }} className={secondary}>{step === 3 ? "Edit details" : "Back"}</button>}
         <button type="submit" disabled={status === "sending"} className={`${primary} flex-1`}>{status === "sending" ? "Sending your request…" : step === 1 ? "Continue to your details →" : step === 2 ? "Review your request →" : "Send my quote request →"}</button>
