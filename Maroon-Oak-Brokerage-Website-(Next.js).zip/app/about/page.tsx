@@ -5,7 +5,7 @@ import ContinueExploring from "@/components/ContinueExploring";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import ValuesExplorer from "@/components/ValuesExplorer";
-import { coreValues, team } from "@/lib/data";
+import { coreValues } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -32,7 +32,7 @@ export default function AboutPage() {
         image="office"
         breadcrumb="About"
         title="Insurance Starts With People, Not Policies."
-        subtitle="Maroon Oak Brokerage was founded on the belief that the best protection starts with understanding. Here's our story, our mission, and the people behind it."
+        subtitle="Maroon Oak Brokerage was founded on the belief that the best protection starts with understanding. Learn about our company, our mission, and how we serve clients across Texas."
       />
 
       {/* About Us */}
@@ -74,13 +74,13 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Founder's Mission */}
+      {/* Our Mission */}
       <section className="bg-gradient-to-br from-maroon-deep to-maroon py-24 text-stone">
         <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
           <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
             <Reveal>
               <p className="mb-4 text-xs font-bold uppercase tracking-[3px] text-gold">
-                Founder&rsquo;s Mission
+                Our Mission
               </p>
 
               <h2 className="mb-2 font-serif text-3xl font-semibold md:text-[38px]">
@@ -200,22 +200,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-stone py-16 md:py-24" aria-labelledby="about-team-title">
-        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-gold-dim">Our Team</p>
-          <h2 id="about-team-title" className="mb-5 font-serif text-3xl font-semibold text-maroon md:text-[38px]">Meet the People Behind Maroon Oak</h2>
-          <p className="mb-10 max-w-[720px] text-sm leading-7 text-[#55504a]">Our team is committed to thoughtful guidance, clear communication, and relationships that last.</p>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {team.map((member) => (
-              <article key={member.name} className="border-t-2 border-gold bg-white px-6 py-7">
-                <h3 className="font-serif text-xl font-semibold text-maroon">{member.name}</h3>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wider text-gold-dim">{member.role}</p>
-                <p className="mt-5 text-[14px] leading-7 text-[#55504a]">{member.description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <ContinueExploring
         items={[

@@ -846,38 +846,6 @@ export const coreValues = [
   { title: "Continuous Improvement", description: "We're never finished learning — the agency, the coverage landscape, and we ourselves keep improving." },
 ];
 
-export const team = [
-  {
-    name: "Cole Hindes",
-    role: "Founder & CEO",
-    description:
-      "Sets the agency's strategy and standard, and works directly with clients as an advisor.",
-  },
-  {
-    name: "Cade Edgar",
-    role: "Chief Sales Officer",
-    description:
-      "Leads the sales team and works directly with clients to match coverage to their needs.",
-  },
-  {
-    name: "Luke Berry",
-    role: "Chief Financial Officer",
-    description:
-      "Oversees the agency's financial operations, from budgeting to day-to-day accounting.",
-  },
-  {
-    name: "Nate Norcross",
-    role: "Chief Marketing Officer",
-    description:
-      "Leads marketing and brand strategy for Maroon Oak Brokerage.",
-  },
-  {
-    name: "Niko Kundivich",
-    role: "Chief Operating Officer",
-    description:
-      "Oversees compliance, audits, and day-to-day operations.",
-  },
-];
 
 // No fabricated reviews, ratings, or customer names/photos — replaced with an honest
 // statement of service standards, per the site's editorial policy.
