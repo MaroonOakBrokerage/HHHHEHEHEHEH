@@ -1,182 +1,52 @@
 import type { Metadata } from "next";
-import PageHero from "@/components/PageHero";
+import Link from "next/link";
 import QuoteForm from "@/components/QuoteForm";
 import FAQAccordion from "@/components/FAQAccordion";
-import ImageSplit from "@/components/ImageSplit";
-import ContinueExploring from "@/components/ContinueExploring";
-import { PhoneIcon, MailIcon, ClockIcon, CheckCircleIcon } from "@/components/Icons";
-import { siteConfig, heroImages } from "@/lib/data";
-
-const whatHappensNext = [
-  { title: "We Review Your Request", description: "A licensed advisor reads through what you've shared — no automated quote spit back at you." },
-  { title: "We Reach Out", description: "By your preferred contact method, as promptly as possible during business hours." },
-  { title: "You Get Clear Options", description: "Real coverage options explained in plain language, so you can decide with confidence." },
-];
+import { siteConfig } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
-  description:
-    "Contact Maroon Oak Brokerage for a personal or business insurance quote. Call, email, or fill out our form — a licensed advisor responds as soon as possible.",
+  title: "Request a Quote",
+  description: "Request personal or business insurance guidance from Maroon Oak Brokerage. Tell us what you need and connect with an independent Texas advisor.",
   alternates: { canonical: "/contact" },
 };
-
-const contactFaqs = [
-  { q: "How quickly will someone respond?", a: "We aim to reply promptly during business hours. Please call us for time-sensitive needs." },
-  { q: "Do I need to have my current policy info ready?", a: "It helps, but it's not required. If you have a current declarations page handy, bring it — otherwise we can work from what you know." },
-  { q: "Is requesting a quote free?", a: "Yes, always — there's no cost or obligation to get a quote or ask questions." },
-  { q: "Need to file a claim instead?", a: "Head to our Claims page — claims are filed directly with the carrier your policy is written through." },
+const faqs = [
+  { q: "What happens after I send my request?", a: "An advisor reviews your needs and contacts you by your preferred method during business hours. We may ask a few follow-up questions before preparing coverage options." },
+  { q: "Do I need my current policy details?", a: "No. Your current insurer and renewal date are helpful, but optional. We can start with what you know." },
+  { q: "Is requesting a quote free?", a: "Yes. There is no cost or obligation to request a quote. Submitting a request does not bind coverage or change an existing policy." },
+  { q: "Can you help if I’m not sure what coverage I need?", a: "Absolutely. Choose ‘Help me decide’ in the form, and an advisor will talk through your situation with you." },
 ];
-
 export default function ContactPage() {
-  return (
-    <>
-      <PageHero
-        image="bridge"
-        breadcrumb="Contact"
-        title="Let's Start the Conversation."
-        subtitle="Whether you're protecting your family, your home, or your business, we're here to help you find the right coverage with confidence."
-      />
-
-      <section
-        id="quote"
-        className="scroll-mt-40 bg-white py-10 md:py-24"
-      >
-        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-[0.85fr_1.15fr] md:gap-14">
-            <div className="order-2 md:order-1">
-              <div className="rounded-lg border border-charcoal/10 bg-white p-6 md:p-8">
-                <h3 className="mb-5 font-serif text-xl font-semibold text-maroon">
-                  Get In Touch
-                </h3>
-
-                <div className="mb-6 flex items-start gap-4">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-maroon/[0.06]">
-                    <PhoneIcon className="h-[18px] w-[18px] stroke-maroon" />
-                  </div>
-
-                  <div>
-                    <strong className="mb-0.5 block font-serif text-[14.5px] text-maroon">
-                      Phone
-                    </strong>
-
-                    <a
-                      href={`tel:${siteConfig.phoneTel}`}
-                      className="font-sans text-sm text-[#55504a] hover:text-maroon"
-                    >
-                      {siteConfig.phoneDisplay}
-                    </a>
-                  </div>
-                </div>
-
-                <div className="mb-6 flex items-start gap-4">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-maroon/[0.06]">
-                    <MailIcon className="h-[18px] w-[18px] stroke-maroon" />
-                  </div>
-
-                  <div>
-                    <strong className="mb-0.5 block font-serif text-[14.5px] text-maroon">
-                      Email
-                    </strong>
-
-                    <a
-                      href={`mailto:${siteConfig.email}`}
-                      className="font-sans text-sm text-[#55504a] hover:text-maroon"
-                    >
-                      {siteConfig.email}
-                    </a>
-                  </div>
-                </div>
-
-                <div className="mb-2 flex items-start gap-4">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-maroon/[0.06]">
-                    <ClockIcon className="h-[18px] w-[18px] stroke-maroon" />
-                  </div>
-                  <div>
-                    <strong className="mb-0.5 block font-serif text-[14.5px] text-maroon">Business Hours</strong>
-                    <div className="font-sans text-sm text-[#55504a]">
-                      {siteConfig.hours.map((h) => (
-                        <div key={h.day}>
-                          {h.day}: {h.time}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-5 rounded-lg border border-maroon/15 bg-maroon/[0.04] p-5">
-                  <strong className="mb-1 block font-serif text-[13.5px] text-maroon">Serving All of Texas</strong>
-                  <p className="mb-2 font-sans text-[13px] text-[#55504a]">{siteConfig.serviceAreaShort}</p>
-                  <p className="font-sans text-[13px] text-[#55504a]">{siteConfig.serviceAreaLong}</p>
-                </div>
-
-
-              </div>
-            </div>
-
-            <div className="order-1 md:order-2">
-  <QuoteForm />
-</div>
+  return <>
+    <section className="border-b border-gold/20 bg-maroon-deep py-12 text-stone md:py-16">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-stone/70"><Link href="/" className="hover:text-gold">Home</Link><span className="mx-3" aria-hidden="true">/</span><span aria-current="page">Request a quote</span></nav>
+        <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">Your next chapter. Thoughtfully protected.</p>
+        <h1 className="max-w-3xl font-serif text-4xl font-semibold leading-[1.1] sm:text-5xl md:text-[56px]">Good coverage starts<br className="hidden sm:block" /> with understanding.</h1>
+        <p className="mt-5 max-w-xl text-base leading-7 text-stone/80">Tell us what you need protected. We’ll listen, answer your questions, and help you explore the right options.</p>
+      </div>
+    </section>
+    <section id="quote" className="scroll-mt-6 bg-stone py-10 md:py-16">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-10 px-5 md:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+        <aside className="order-2 lg:order-1 lg:sticky lg:top-8">
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-gold-dim">A more personal approach</p>
+          <h2 className="max-w-sm font-serif text-3xl font-semibold leading-tight text-maroon">An advisor in your corner.</h2>
+          <p className="mt-4 max-w-sm text-sm leading-7 text-[#655b52]">Insurance is a conversation, not a guessing game. We take the time to understand your life or business before making recommendations.</p>
+          <ol className="my-7 space-y-5">{[
+            ["We listen", "Tell us what matters and where you need help."],
+            ["We explore", "We review available options around your needs."],
+            ["You decide", "Get clear explanations, without pressure."],
+          ].map(([title, copy], i) => <li key={title} className="flex gap-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/60 text-xs font-semibold text-maroon">0{i + 1}</span><div><h3 className="text-sm font-bold text-maroon">{title}</h3><p className="mt-1 text-sm leading-6 text-[#655b52]">{copy}</p></div></li>)}</ol>
+          <div className="rounded-2xl border border-maroon/10 bg-white p-6">
+            <h3 className="font-serif text-xl font-semibold text-maroon">Prefer to talk?</h3>
+            <a href={`tel:${siteConfig.phoneTel}`} className="mt-4 block text-xl font-semibold text-maroon hover:underline">{siteConfig.phoneDisplay}</a>
+            <a href={`mailto:${siteConfig.email}`} className="mt-2 block break-words text-sm text-[#655b52] underline decoration-gold underline-offset-4">{siteConfig.email}</a>
+            <dl className="mt-5 space-y-2 border-t border-maroon/10 pt-5 text-xs leading-5 text-[#655b52]">{siteConfig.hours.map((item) => <div key={item.day} className="flex flex-wrap justify-between gap-x-3"><dt>{item.day}</dt><dd>{item.time}</dd></div>)}</dl>
+            <p className="mt-4 text-xs leading-5 text-[#70675f]">Texas-rooted. Serving clients remotely across the state.</p>
           </div>
-        </div>
-      </section>
-
-      {/* What Happens Next */}
-      <section className="bg-stone py-24">
-        <div className="mx-auto max-w-[1200px] px-8">
-          <p className="mb-4 text-center text-xs font-bold uppercase tracking-[3px] text-gold-dim">What Happens Next</p>
-          <h2 className="mx-auto mb-14 max-w-[720px] text-center font-serif text-3xl font-semibold text-maroon md:text-[38px]">
-            From Request to Real Answers
-          </h2>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {whatHappensNext.map((step, i) => (
-              <div key={step.title} className="rounded-lg border border-charcoal/10 bg-white p-8">
-                <div className="mb-4 font-serif text-3xl font-semibold text-gold">{String(i + 1).padStart(2, "0")}</div>
-                <h3 className="mb-2.5 font-serif text-lg font-semibold text-maroon">{step.title}</h3>
-                <p className="font-sans text-[13.5px] text-[#55504a]">{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Why Contact Maroon Oak */}
-      <ImageSplit
-        image={heroImages.officeWindowRoom}
-        eyebrow="Why Contact Maroon Oak"
-        title="A Real Advisor, Every Time"
-        reverse
-      >
-        <p className="mb-4">
-          You&rsquo;ll talk to a licensed advisor who actually looks at your situation &mdash; not a script, and not
-          a call center. That&rsquo;s true whether you&rsquo;re protecting a family, a first apartment, or a growing
-          business.
-        </p>
-        <div className="flex items-start gap-2.5 rounded-lg border border-maroon/15 bg-maroon/[0.04] p-4">
-          <CheckCircleIcon className="mt-0.5 h-4 w-4 flex-shrink-0 stroke-gold-dim" />
-          <p className="text-[13px] text-[#55504a]">
-            A quick privacy note: this form never asks for your Social Security number, driver&rsquo;s license,
-            or payment information. If a follow-up ever does, that&rsquo;s your cue to call us directly.
-          </p>
-        </div>
-      </ImageSplit>
-
-      <section className="bg-white py-24">
-        <div className="mx-auto max-w-[1200px] px-8">
-          <p className="mb-4 text-center text-xs font-bold uppercase tracking-[3px] text-gold-dim">Before You Reach Out</p>
-          <h2 className="mx-auto mb-14 max-w-[720px] text-center font-serif text-3xl font-semibold text-maroon md:text-[38px]">
-            A Few Quick Answers
-          </h2>
-          <FAQAccordion items={contactFaqs} />
-        </div>
-      </section>
-
-      <ContinueExploring
-        items={[
-          { label: "Personal Insurance", description: "See coverage for your auto, home, family, and more.", href: "/personal-insurance" },
-          { label: "Business Insurance", description: "Explore commercial coverage built around how you operate.", href: "/business-insurance" },
-          { label: "Claims", description: "Understand how claims work and what to do first.", href: "/claims" },
-        ]}
-      />
-    </>
-  );
+        </aside>
+        <div className="order-1 min-w-0 lg:order-2"><QuoteForm /></div>
+      </div>
+    </section>
+    <section className="bg-white py-14 md:py-20"><div className="mx-auto max-w-[820px] px-5 md:px-8"><p className="mb-3 text-center text-[11px] font-bold uppercase tracking-[0.22em] text-gold-dim">Before you begin</p><h2 className="mb-8 text-center font-serif text-3xl font-semibold text-maroon">A few helpful answers.</h2><FAQAccordion items={faqs} /><p className="mt-7 text-center text-sm text-[#655b52]">Need help with an existing claim? <Link href="/claims" className="font-semibold text-maroon underline decoration-gold underline-offset-4">Visit our claims guide</Link>.</p></div></section>
+  </>;
 }

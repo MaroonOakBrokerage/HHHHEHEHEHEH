@@ -1,420 +1,204 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { personalCoverageOptions, businessCoverageOptions } from "@/lib/data";
-import Button from "./Button";
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { businessCoverageOptions, personalCoverageOptions } from "@/lib/data";
 
-type Status = "idle" | "submitting" | "success" | "error";
-type Protecting = "personal" | "business";
 type Step = 1 | 2 | 3;
-
-const contactMethods = ["Phone", "Email", "Text"];
-const contactTimes = ["Morning", "Afternoon", "Evening", "Anytime"];
-const employeeRanges = ["1-5", "6-20", "21-50", "51-100", "100+"];
-const revenueRanges = ["Under $250K", "$250K - $1M", "$1M - $5M", "$5M - $25M", "$25M+"];
-
-// UTM / referral parameters captured for attribution. None of these are
-// sensitive — they're standard marketing attribution fields.
-const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
+type Kind = "personal" | "business";
+type Status = "idle" | "sending" | "success" | "error";
+type Details = {
+  name: string; email: string; phone: string; zip: string; businessName: string;
+  industry: string; preferredContactMethod: string; currentCarrier: string;
+  renewalDate: string; notes: string; consent: boolean; company_website: string;
+};
+const initial: Details = { name: "", email: "", phone: "", zip: "", businessName: "", industry: "", preferredContactMethod: "Phone", currentCarrier: "", renewalDate: "", notes: "", consent: false, company_website: "" };
+const steps = ["Your coverage", "Your details", "Review & send"];
+const hints: Record<string, string> = {
+  Auto: "Cars, trucks & everyday driving", Home: "Your home & what’s inside", Renters: "Your belongings & liability",
+  "General Liability": "Everyday business liability", "Workers' Comp": "Protection for your employees",
+  "Commercial Auto": "Work vehicles & business fleets", BOP: "Property & liability together",
+};
+const fieldClass = "min-h-12 w-full min-w-0 rounded-xl border border-maroon/20 bg-white px-4 py-3 text-base text-charcoal outline-none transition focus:border-maroon focus:ring-4 focus:ring-maroon/10 aria-[invalid=true]:border-red-700";
+const primary = "inline-flex min-h-12 items-center justify-center rounded-xl bg-maroon px-6 py-3.5 text-sm font-bold text-white transition hover:bg-maroon-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon disabled:cursor-wait disabled:opacity-60";
+const secondary = "inline-flex min-h-12 items-center justify-center rounded-xl border border-maroon/20 px-5 py-3 text-sm font-bold text-maroon transition hover:bg-maroon/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon";
 
 export default function QuoteForm() {
-  const formRef = useRef<HTMLFormElement>(null);
-  const [status, setStatus] = useState<Status>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [protecting, setProtecting] = useState<Protecting>("personal");
-  const [submittedOnce, setSubmittedOnce] = useState(false);
-  const [attribution, setAttribution] = useState<Record<string, string>>({});
+  const [kind, setKind] = useState<Kind>("personal");
   const [step, setStep] = useState<Step>(1);
-  const [review, setReview] = useState<{ name: string; email: string; phone: string; zip: string } | null>(null);
-
-  const coverageOptions = useMemo(
-    () => (protecting === "personal" ? personalCoverageOptions : businessCoverageOptions),
-    [protecting]
-  );
+  const [coverage, setCoverage] = useState<string[]>([]);
+  const [details, setDetails] = useState<Details>(initial);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<Status>("idle");
+  const [message, setMessage] = useState("");
+  const [requestId, setRequestId] = useState("");
+  const [attribution, setAttribution] = useState<Record<string, string>>({});
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const sending = useRef(false);
+  const mounted = useRef(false);
+  const submissionId = useRef("");
+  const options = kind === "personal" ? personalCoverageOptions : businessCoverageOptions;
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    submissionId.current = crypto.randomUUID();
     const params = new URLSearchParams(window.location.search);
-    const captured: Record<string, string> = {
-      page: window.location.pathname,
-      referrer: document.referrer || "direct",
-    };
-    UTM_KEYS.forEach((key) => {
+    const selectedKind = params.get("protecting") === "business" ? "business" : "personal";
+    setKind(selectedKind);
+    const selectedCoverage = params.get("coverage");
+    const choices = selectedKind === "business" ? businessCoverageOptions : personalCoverageOptions;
+    if (selectedCoverage && choices.includes(selectedCoverage)) setCoverage([selectedCoverage]);
+    const zip = params.get("zip");
+    if (zip && /^\d{5}$/.test(zip)) setDetails((old) => ({ ...old, zip }));
+    const source: Record<string, string> = { page: window.location.pathname };
+    ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach((key) => {
       const value = params.get(key);
-      if (value) captured[key] = value;
+      if (value) source[key] = value.slice(0, 200);
     });
-    setAttribution(captured);
-
-    // Pre-fill from the homepage hero's quote card (?protecting=&zip=&coverage=)
-    // so a visitor never has to re-answer what they already told us.
-    const prefillProtecting = params.get("protecting");
-    if (prefillProtecting === "personal" || prefillProtecting === "business") {
-      setProtecting(prefillProtecting);
-    }
-    const prefillZip = params.get("zip");
-    const prefillCoverage = params.get("coverage");
-    if (prefillZip || prefillCoverage) {
-      requestAnimationFrame(() => {
-        const form = formRef.current;
-        if (!form) return;
-        if (prefillZip) {
-          const zipEl = form.elements.namedItem("zip") as HTMLInputElement | null;
-          if (zipEl) zipEl.value = prefillZip;
-        }
-        if (prefillCoverage) {
-          const checkbox = form.querySelector<HTMLInputElement>(
-            `input[name="coverageNeeded"][value="${CSS.escape(prefillCoverage)}"]`
-          );
-          if (checkbox) checkbox.checked = true;
-        }
-      });
-    }
+    setAttribution(source);
   }, []);
 
-  function goToReview() {
-    const form = formRef.current;
-    if (!form) return;
-    // Minimal required-field check before advancing to the review step.
-    const requiredIds = ["name", "email", "phone", "zip", ...(protecting === "business" ? ["businessName"] : [])];
-    for (const id of requiredIds) {
-      const el = form.elements.namedItem(id) as HTMLInputElement | null;
-      if (el && !el.checkValidity()) {
-        el.reportValidity?.();
-        el.focus();
-        return;
-      }
-    }
-    const data = new FormData(form);
-    setReview({
-      name: String(data.get("name") ?? ""),
-      email: String(data.get("email") ?? ""),
-      phone: String(data.get("phone") ?? ""),
-      zip: String(data.get("zip") ?? ""),
-    });
-    setStep(3);
+  useEffect(() => {
+    if (mounted.current) titleRef.current?.focus({ preventScroll: true });
+    mounted.current = true;
+  }, [step, status]);
+
+  function update<K extends keyof Details>(key: K, value: Details[K]) {
+    setDetails((old) => ({ ...old, [key]: value }));
+    setErrors((old) => ({ ...old, [key]: "" }));
+    setMessage("");
   }
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function selectKind(next: Kind) {
+    if (kind !== next) { setKind(next); setCoverage([]); setErrors({}); }
+  }
 
-    // Duplicate-submission guard.
-    if (status === "submitting" || submittedOnce) return;
-
-    if (step === 1) { setStep(2); return; }
-    if (step === 2) { goToReview(); return; }
-    const form = e.currentTarget;
-    const required = ["name", "email", "phone", "zip", ...(protecting === "business" ? ["businessName"] : [])];
-    for (const field of required) {
-      const input = form.elements.namedItem(field) as HTMLInputElement | null;
-      if (input && !input.checkValidity()) {
-        setStep(2);
-        requestAnimationFrame(() => { input.reportValidity(); input.focus(); });
-        return;
-      }
+  function validate(current: Step) {
+    const next: Record<string, string> = {};
+    if (current === 1) {
+      if (!coverage.length) next.coverage = "Choose a coverage option, or select ‘Help me decide’.";
+      if (!/^\d{5}$/.test(details.zip)) next.zip = "Enter a five-digit ZIP code.";
+    } else {
+      if (!details.name.trim()) next.name = "Enter your full name.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim())) next.email = "Enter a valid email address.";
+      if (!/^(?:1)?\d{10}$/.test(details.phone.replace(/\D/g, ""))) next.phone = "Enter a valid 10-digit phone number.";
+      if (kind === "business" && !details.businessName.trim()) next.businessName = "Enter your business name.";
     }
-    const formData = new FormData(form);
+    setErrors(next);
+    if (Object.keys(next).length) {
+      requestAnimationFrame(() => document.getElementById(`quote-${Object.keys(next)[0]}`)?.focus());
+      return false;
+    }
+    return true;
+  }
 
-    // Honeypot spam trap — real users never fill this hidden field.
-    if (formData.get("company_website")) {
-      setStatus("success");
-      setSubmittedOnce(true);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending.current || status === "success") return;
+    if (step < 3) {
+      if (validate(step)) setStep((step + 1) as Step);
       return;
     }
-
-    setStatus("submitting");
-    setErrorMessage("");
-
-    const coverageNeeded = formData.getAll("coverageNeeded");
-
-    const payload: Record<string, unknown> = {
-      protecting,
-      name: formData.get("name"),
-      email: formData.get("email"),
-      phone: formData.get("phone"),
-      zip: formData.get("zip"),
-      coverageNeeded,
-      currentCarrier: formData.get("currentCarrier"),
-      preferredContactMethod: formData.get("preferredContactMethod"),
-      notes: formData.get("notes"),
-      attribution,
-    };
-
-    if (protecting === "personal") {
-      payload.renewalDate = formData.get("renewalDate");
-      payload.preferredContactTime = formData.get("preferredContactTime");
-    } else {
-      payload.businessName = formData.get("businessName");
-      payload.industry = formData.get("industry");
-      payload.yearsInBusiness = formData.get("yearsInBusiness");
-      payload.employeeCount = formData.get("employeeCount");
-      payload.annualRevenueRange = formData.get("annualRevenueRange");
-      payload.numberOfVehicles = formData.get("numberOfVehicles");
-      payload.effectiveOrRenewalDate = formData.get("effectiveOrRenewalDate");
-      payload.operationsDescription = formData.get("operationsDescription");
-    }
-
+    if (!validate(1)) { setStep(1); return; }
+    if (!validate(2)) { setStep(2); return; }
+    if (!details.consent) { setErrors({ consent: "Please agree so we can contact you about this request." }); return; }
+    sending.current = true;
+    setStatus("sending");
+    setMessage("");
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+      const response = await fetch("/api/contact", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...details, email: details.email.trim(), name: details.name.trim(), protecting: kind,
+          coverageNeeded: coverage, attribution, submissionId: submissionId.current,
+          ...(kind === "business" ? { effectiveOrRenewalDate: details.renewalDate } : {}) }),
+        signal: AbortSignal.timeout(20000),
       });
-      const data = await res.json();
-
-      if (!res.ok || data.success !== true) {
-        setStatus("error");
-        setErrorMessage(data.error ?? "Something went wrong. Please try again.");
-        return;
-      }
-
+      const result = await response.json();
+      if (!response.ok || result.success !== true) throw new Error(result.error || "Your request could not be sent. Please try again.");
+      setRequestId(result.reference || "");
       setStatus("success");
-      setSubmittedOnce(true);
-      form.reset();
-    } catch {
+    } catch (error) {
       setStatus("error");
-      setErrorMessage("Something went wrong. Please check your connection and try again.");
-    }
+      setMessage(error instanceof Error && error.name !== "TimeoutError" ? error.message : "We couldn’t confirm your request was sent. Please try again or contact us directly.");
+    } finally { sending.current = false; }
   }
 
-  if (status === "success") {
-    return (
-      <div className="rounded-lg border border-gold/30 bg-white p-4 sm:p-9 text-center">
-        <h3 className="mb-2 font-serif text-xl font-semibold text-maroon">Thank You!</h3>
-        <p className="font-sans text-[15px] text-[#55504a]">
-          Your request has been delivered to our team. We will be in touch as soon as possible.
-        </p>
-      </div>
-    );
+  function field(key: keyof Details, label: string, type = "text", required = false, autoComplete?: string) {
+    return <div className="min-w-0">
+      <label htmlFor={`quote-${key}`} className="mb-2 block text-sm font-semibold text-maroon">{label}{required ? <span className="ml-1 text-gold-dim" aria-hidden="true">*</span> : <span className="ml-1 font-normal text-[#70675f]">(optional)</span>}</label>
+      <input id={`quote-${key}`} name={key} type={type} autoComplete={autoComplete} required={required}
+        value={String(details[key])} maxLength={key === "zip" ? 5 : key === "email" ? 254 : 160}
+        inputMode={key === "zip" ? "numeric" : undefined}
+        aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `error-${key}` : undefined}
+        onChange={(e) => update(key, e.target.value)} className={fieldClass} />
+      {errors[key] && <p id={`error-${key}`} className="mt-2 text-sm text-red-800">{errors[key]}</p>}
+    </div>;
   }
 
-  const inputClass =
-    "w-full rounded border border-maroon/20 bg-stone px-3.5 py-3 text-base focus:border-maroon focus:ring-2 focus:ring-maroon/30 focus:outline-none";
-  const labelClass = "mb-1.5 mt-4 block text-xs font-bold uppercase tracking-wide text-maroon";
+  if (status === "success") return <div className="rounded-2xl border border-gold/40 bg-white p-7 text-center shadow-lg sm:p-10" role="status">
+    <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-maroon/5 text-2xl text-maroon" aria-hidden="true">✓</span>
+    <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-gold-dim">Request received</p>
+    <h3 ref={titleRef} tabIndex={-1} className="font-serif text-3xl font-semibold text-maroon outline-none">You’re in good hands.</h3>
+    <p className="mt-4 text-base leading-7 text-[#55504a]">Thank you, {details.name.trim().split(/\s+/)[0]}. Your request has been sent to Maroon Oak Brokerage. We’ll follow up by {details.preferredContactMethod.toLowerCase()} during business hours.</p>
+    {requestId && <p className="mt-4 text-xs text-[#70675f]">Reference: {requestId}</p>}
+    <p className="mt-6 text-sm text-[#55504a]">Need help sooner? <a className="font-bold text-maroon underline underline-offset-4" href="tel:+17374778228">Call 737-477-8228</a></p>
+    <Link href="/" className={`${secondary} mt-7`}>Back to home</Link>
+  </div>;
 
-  return (
-    <form ref={formRef} onSubmit={handleSubmit} className="relative rounded-lg border border-charcoal/10 bg-white p-4 sm:p-9" noValidate>
-      <h3 className="mb-1.5 font-serif text-xl font-semibold text-maroon">Request a Quote</h3>
-      <p className="mb-1.5 font-sans text-sm text-[#8a8178]">
-        Tell us a bit about what you need. Our team will review your information and follow up.
-      </p>
-
-      {/* Step indicator */}
-      <div className="mb-2 mt-5 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-[#8a8178]">
-        <span className={step >= 1 ? "text-maroon" : ""}>1. What You Need</span>
-        <span aria-hidden="true">&rarr;</span>
-        <span className={step >= 2 ? "text-maroon" : ""}>2. Details</span>
-        <span aria-hidden="true">&rarr;</span>
-        <span className={step >= 3 ? "text-maroon" : ""}>3. Review</span>
-      </div>
-
-      {/* Honeypot field — hidden from real users, catches basic spam bots. */}
-      <div className="absolute left-[-9999px] opacity-0" aria-hidden="true">
-        <label htmlFor="company_website">Leave this field blank</label>
-        <input id="company_website" name="company_website" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
-
-      {/* Step 1: what are they protecting */}
-      <div className={step === 1 ? "" : "hidden"}>
-        <fieldset className="mt-5">
-          <legend className={labelClass.replace("mt-4 ", "")}>What Are You Looking to Protect?</legend>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => setProtecting("personal")}
-              aria-pressed={protecting === "personal"}
-              className={`flex-1 rounded border px-4 py-3 text-[13.5px] font-bold uppercase tracking-wide transition-colors duration-200 ${
-                protecting === "personal" ? "border-maroon bg-maroon text-stone" : "border-maroon/20 text-maroon"
-              }`}
-            >
-              Personal
-            </button>
-            <button
-              type="button"
-              onClick={() => setProtecting("business")}
-              aria-pressed={protecting === "business"}
-              className={`flex-1 rounded border px-4 py-3 text-[13.5px] font-bold uppercase tracking-wide transition-colors duration-200 ${
-                protecting === "business" ? "border-maroon bg-maroon text-stone" : "border-maroon/20 text-maroon"
-              }`}
-            >
-              Business
-            </button>
-          </div>
+  return <form onSubmit={submit} noValidate className="overflow-hidden rounded-2xl border border-maroon/10 bg-white shadow-[0_16px_60px_-28px_rgba(58,10,24,0.28)]">
+    <div className="border-b border-maroon/10 bg-stone/60 px-5 py-6 sm:px-8">
+      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gold-dim">Understanding first. Insurance second.</p>
+      <h3 ref={titleRef} tabIndex={-1} className="font-serif text-[28px] font-semibold leading-tight text-maroon outline-none">{["Let’s find your coverage.", "A few details. A real conversation.", "Make sure everything looks right."][step - 1]}</h3>
+      <p className="mt-3 text-sm leading-6 text-[#655b52]">{["Tell us what matters to you. We’ll help with the rest.", "Just the essentials so an advisor can get in touch.", "Review your request before sending it to our advisors."][step - 1]}</p>
+      <ol aria-label="Quote request progress" className="mt-6 grid grid-cols-3 gap-2">
+        {steps.map((label, i) => <li key={label} aria-current={step === i + 1 ? "step" : undefined} className={`border-t-[3px] pt-3 text-[11px] font-semibold sm:text-xs ${step >= i + 1 ? "border-maroon text-maroon" : "border-maroon/10 text-[#70675f]"}`}><span className="mr-1.5">{i + 1 < step ? "✓" : `0${i + 1}`}</span>{label}</li>)}
+      </ol>
+    </div>
+    <div className="p-5 sm:p-8">
+      <div className="absolute h-0 w-0 overflow-hidden" aria-hidden="true"><label htmlFor="company_website">Leave blank</label><input id="company_website" name="company_website" tabIndex={-1} autoComplete="off" value={details.company_website} onChange={(e) => update("company_website", e.target.value)} /></div>
+      {step === 1 && <div>
+        <fieldset>
+          <legend className="mb-3 text-sm font-semibold text-maroon">Who are we protecting?</legend>
+          <div className="grid grid-cols-2 gap-3">{(["personal", "business"] as Kind[]).map((item) => <button key={item} type="button" aria-pressed={kind === item} onClick={() => selectKind(item)} className={`min-h-24 rounded-xl border-2 p-4 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon ${kind === item ? "border-maroon bg-maroon text-white" : "border-maroon/10 bg-white text-maroon hover:border-maroon/40"}`}><span className="block font-serif text-xl font-semibold">{item === "personal" ? "Personal" : "Business"}</span><span className={`mt-1 block text-xs leading-5 ${kind === item ? "text-white/80" : "text-[#70675f]"}`}>{item === "personal" ? "Your home, auto & life" : "Your company & employees"}</span></button>)}</div>
         </fieldset>
-        <Button type="button" onClick={() => setStep(2)} variant="maroon" className="mt-6 w-full">
-          Continue
-        </Button>
-      </div>
-
-      {/* Step 2: branching field sets — kept mounted (just hidden) so values persist when navigating back */}
-      <div className={step === 2 ? "" : "hidden"}>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass} htmlFor="name">Full Name</label>
-            <input id="name" name="name" autoComplete="name" type="text" required placeholder="Your name" className={inputClass} />
-          </div>
-          {protecting === "business" && (
-            <div>
-              <label className={labelClass} htmlFor="businessName">Business Name</label>
-              <input id="businessName" name="businessName" autoComplete="organization" type="text" required placeholder="Business name" className={inputClass} />
-            </div>
-          )}
-          <div>
-            <label className={labelClass} htmlFor="email">Email</label>
-            <input id="email" name="email" autoComplete="email" type="email" required placeholder="you@email.com" className={inputClass} />
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="phone">Phone</label>
-            <input id="phone" name="phone" autoComplete="tel" type="tel" required minLength={10} placeholder="(737) 555-0100" className={inputClass} />
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="zip">ZIP Code</label>
-            <input id="zip" name="zip" autoComplete="postal-code" type="text" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} required placeholder="78701" className={inputClass} />
-          </div>
-
-          {protecting === "business" && (
-            <>
-              <div>
-                <label className={labelClass} htmlFor="industry">Industry</label>
-                <input id="industry" name="industry" type="text" placeholder="e.g. Construction, Retail" className={inputClass} />
-              </div>
-              <div>
-                <label className={labelClass} htmlFor="yearsInBusiness">Years in Business</label>
-                <input id="yearsInBusiness" name="yearsInBusiness" type="number" min={0} placeholder="e.g. 3" className={inputClass} />
-              </div>
-              <div>
-                <label className={labelClass} htmlFor="employeeCount">Employee Count</label>
-                <select id="employeeCount" name="employeeCount" className={inputClass} defaultValue="">
-                  <option value="" disabled>Select a range</option>
-                  {employeeRanges.map((r) => <option key={r} value={r}>{r}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className={labelClass} htmlFor="annualRevenueRange">Annual Revenue Range</label>
-                <select id="annualRevenueRange" name="annualRevenueRange" className={inputClass} defaultValue="">
-                  <option value="" disabled>Select a range</option>
-                  {revenueRanges.map((r) => <option key={r} value={r}>{r}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className={labelClass} htmlFor="numberOfVehicles">Number of Vehicles</label>
-                <input id="numberOfVehicles" name="numberOfVehicles" type="number" min={0} placeholder="e.g. 2" className={inputClass} />
-              </div>
-            </>
-          )}
-        </div>
-
-        <fieldset className="mt-4">
-          <legend className={labelClass.replace("mt-4 ", "")}>Coverage Needed</legend>
-          <div className="grid grid-cols-1 gap-x-3 min-[380px]:grid-cols-2 gap-y-2 rounded border border-maroon/10 bg-stone p-3.5 sm:grid-cols-3">
-            {coverageOptions.map((opt) => (
-              <label key={opt} className="flex min-h-11 items-center gap-2 text-sm text-charcoal">
-                <input type="checkbox" name="coverageNeeded" value={opt} className="h-5 w-5 shrink-0 accent-maroon" />
-                {opt}
-              </label>
-            ))}
-          </div>
+        <fieldset id="quote-coverage" tabIndex={-1} aria-describedby={errors.coverage ? "error-coverage" : undefined} className="mt-7 outline-none">
+          <legend className="mb-1 text-sm font-semibold text-maroon">What coverage do you need?</legend>
+          <p className="mb-4 text-xs leading-5 text-[#70675f]">Choose all that apply. Unsure? We can help you decide.</p>
+          <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">{[...options, "Help me decide"].map((option) => <label key={option} className={`flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border p-3 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-maroon ${coverage.includes(option) ? "border-maroon/60 bg-maroon/5" : "border-maroon/10 hover:border-maroon/30"}`}><input type="checkbox" name="coverageNeeded" value={option} checked={coverage.includes(option)} onChange={() => { setCoverage((old) => old.includes(option) ? old.filter((x) => x !== option) : [...old, option]); setErrors((old) => ({ ...old, coverage: "" })); }} className="mt-0.5 h-4 w-4 shrink-0 accent-maroon" /><span className="min-w-0 text-sm font-semibold text-maroon">{option}{hints[option] && <span className="mt-1 block text-[11px] font-normal leading-4 text-[#70675f]">{hints[option]}</span>}</span></label>)}</div>
+          {errors.coverage && <p id="error-coverage" className="mt-2 text-sm text-red-800">{errors.coverage}</p>}
         </fieldset>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass} htmlFor="currentCarrier">Current Carrier (if any)</label>
-            <input id="currentCarrier" name="currentCarrier" type="text" placeholder="e.g. current insurer" className={inputClass} />
-          </div>
-          <div>
-            <label className={labelClass} htmlFor={protecting === "personal" ? "renewalDate" : "effectiveOrRenewalDate"}>
-              {protecting === "personal" ? "Renewal Date" : "Effective or Renewal Date"}
-            </label>
-            <input
-              id={protecting === "personal" ? "renewalDate" : "effectiveOrRenewalDate"}
-              name={protecting === "personal" ? "renewalDate" : "effectiveOrRenewalDate"}
-              type="date"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="preferredContactMethod">Preferred Contact Method</label>
-            <select id="preferredContactMethod" name="preferredContactMethod" className={inputClass} defaultValue="">
-              <option value="" disabled>Select one</option>
-              {contactMethods.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </div>
-          {protecting === "personal" && (
-            <div>
-              <label className={labelClass} htmlFor="preferredContactTime">Preferred Contact Time</label>
-              <select id="preferredContactTime" name="preferredContactTime" className={inputClass} defaultValue="">
-                <option value="" disabled>Select one</option>
-                {contactTimes.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </div>
-          )}
+        <div className="mt-7 max-w-xs">{field("zip", "ZIP code", "text", true, "postal-code")}</div>
+        <p className="mt-2 text-xs text-[#70675f]">We serve individuals and businesses throughout Texas.</p>
+      </div>}
+      {step === 2 && <div className="space-y-6">
+        <p className="text-xs text-[#70675f]">* Required fields</p>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {field("name", "Full name", "text", true, "name")}
+          {kind === "business" && field("businessName", "Business name", "text", true, "organization")}
+          {field("email", "Email address", "email", true, "email")}
+          {field("phone", "Phone number", "tel", true, "tel")}
+          {kind === "business" && field("industry", "Industry / type of business")}
         </div>
-
-        {protecting === "business" ? (
-          <>
-            <label className={labelClass} htmlFor="operationsDescription">Description of Operations</label>
-            <textarea
-              id="operationsDescription"
-              name="operationsDescription"
-              placeholder="Briefly describe your business (optional)"
-              className="min-h-[90px] w-full rounded border border-maroon/20 bg-stone px-3.5 py-3 text-base focus:border-maroon focus:outline-none"
-            />
-          </>
-        ) : null}
-
-        <label className={labelClass} htmlFor="notes">Anything Else We Should Know?</label>
-        <textarea
-          id="notes"
-          name="notes"
-          placeholder="Optional — do not include sensitive personal information."
-          className="min-h-[90px] w-full rounded border border-maroon/20 bg-stone px-3.5 py-3 text-base focus:border-maroon focus:outline-none"
-        />
-
-        <div className="mt-6 flex gap-3">
-          <Button type="button" onClick={() => setStep(1)} variant="outline" className="flex-1">
-            Back
-          </Button>
-          <Button type="button" onClick={goToReview} variant="maroon" className="flex-[2]">
-            Review My Request
-          </Button>
+        <fieldset><legend className="mb-3 text-sm font-semibold text-maroon">How should we reach you?</legend><div className="flex gap-2">{["Phone", "Email"].map((method) => <label key={method} className={`flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border text-sm font-semibold ${details.preferredContactMethod === method ? "border-maroon bg-maroon/5 text-maroon" : "border-maroon/15 text-[#70675f]"}`}><input type="radio" name="preferredContactMethod" value={method} checked={details.preferredContactMethod === method} onChange={() => update("preferredContactMethod", method)} className="accent-maroon" />{method}</label>)}</div></fieldset>
+        <details className="rounded-xl border border-maroon/10 bg-stone/50 p-4"><summary className="cursor-pointer text-sm font-semibold text-maroon">Already insured? Add your current policy details <span className="font-normal text-[#70675f]">(optional)</span></summary><div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">{field("currentCarrier", "Current insurance company")}{field("renewalDate", "Renewal / desired start date", "date")}</div></details>
+        <div><label htmlFor="quote-notes" className="mb-2 block text-sm font-semibold text-maroon">Anything we should know? <span className="font-normal text-[#70675f]">(optional)</span></label><textarea id="quote-notes" name="notes" rows={3} maxLength={2000} value={details.notes} onChange={(e) => update("notes", e.target.value)} placeholder={kind === "business" ? "Tell us briefly what your business does and what you’d like help protecting." : "Tell us what you’d like help protecting, or ask a question."} className={`${fieldClass} resize-y`} /><p className="mt-2 text-xs leading-5 text-[#70675f]">Please leave out Social Security numbers, driver’s license numbers and payment details.</p></div>
+      </div>}
+      {step === 3 && <div>
+        <div className="rounded-xl border border-maroon/10 bg-stone/60 p-5">
+          <div className="mb-4 flex items-center justify-between gap-3"><h4 className="text-sm font-bold text-maroon">Your request</h4><button type="button" disabled={status === "sending"} onClick={() => setStep(1)} className="min-h-11 text-xs font-bold text-maroon underline underline-offset-4">Edit coverage</button></div>
+          <p className="mb-3 text-xs font-bold uppercase tracking-wider text-gold-dim">{kind === "personal" ? "Personal insurance" : "Business insurance"} · {details.zip}</p>
+          <div className="flex flex-wrap gap-2">{coverage.map((item) => <span key={item} className="rounded-full border border-maroon/15 bg-white px-3 py-1.5 text-xs font-semibold text-maroon">{item}</span>)}</div>
+          <dl className="mt-5 space-y-3 border-t border-maroon/10 pt-5 text-sm">{[["Name", details.name], ...(kind === "business" ? [["Business", details.businessName], ["Industry", details.industry]] : []), ["Email", details.email], ["Phone", details.phone], ["Contact by", details.preferredContactMethod], ["Current insurer", details.currentCarrier], ["Start / renewal", details.renewalDate], ["Your notes", details.notes]].filter(([, value]) => value).map(([label, value]) => <div key={label} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-4"><dt className="text-[#70675f]">{label}</dt><dd className="min-w-0 whitespace-pre-wrap break-words text-right font-medium text-charcoal [overflow-wrap:anywhere]">{value}</dd></div>)}</dl>
         </div>
+        <label className="mt-5 flex cursor-pointer items-start gap-3 text-xs leading-6 text-[#655b52]"><input id="quote-consent" type="checkbox" required checked={details.consent} onChange={(e) => update("consent", e.target.checked)} aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? "error-consent" : undefined} className="mt-1 h-4 w-4 shrink-0 accent-maroon" /><span>I agree that Maroon Oak Brokerage may contact me by phone or email about this request. I have read the <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-maroon underline">Privacy Policy</Link>.</span></label>
+        {errors.consent && <p id="error-consent" role="alert" className="mt-2 text-sm text-red-800">{errors.consent}</p>}
+        <p className="mt-3 text-xs leading-5 text-[#70675f]">A quote request does not bind coverage or change an existing policy.</p>
+      </div>}
+      {message && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-900">{message}<p className="mt-2"><a className="font-bold underline" href="tel:+17374778228">Call 737-477-8228</a> or <a className="font-bold underline" href="mailto:info@maroonoakbrokerage.com">email our team</a>.</p></div>}
+      <div className="mt-7 flex gap-3 border-t border-maroon/10 pt-6">
+        {step > 1 && <button type="button" disabled={status === "sending"} onClick={() => { setStep((step - 1) as Step); setErrors({}); setMessage(""); }} className={secondary}>{step === 3 ? "Edit details" : "Back"}</button>}
+        <button type="submit" disabled={status === "sending"} className={`${primary} flex-1`}>{status === "sending" ? "Sending your request…" : step === 1 ? "Continue to your details →" : step === 2 ? "Review your request →" : "Send my quote request →"}</button>
       </div>
-
-      {/* Step 3: review & submit */}
-      <div className={step === 3 ? "" : "hidden"}>
-        {review && (
-          <div className="mt-5 rounded border border-maroon/15 bg-stone p-5">
-            <h4 className="mb-3 font-serif text-[15px] font-semibold text-maroon">Review Your Request</h4>
-            <dl className="space-y-1.5 font-sans text-[13.5px] text-[#55504a]">
-              <div className="flex justify-between gap-4"><dt className="font-semibold">Protecting</dt><dd className="capitalize">{protecting}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="font-semibold">Name</dt><dd className="min-w-0 break-all text-right">{review.name || "—"}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="font-semibold">Email</dt><dd className="min-w-0 break-all text-right">{review.email || "—"}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="font-semibold">Phone</dt><dd className="min-w-0 break-all text-right">{review.phone || "—"}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="font-semibold">ZIP</dt><dd className="min-w-0 break-all text-right">{review.zip || "—"}</dd></div>
-            </dl>
-          </div>
-        )}
-
-        {status === "error" && (
-          <p className="mt-3 text-sm font-semibold text-maroon" role="alert">{errorMessage}</p>
-        )}
-
-        <div className="mt-6 flex gap-3">
-          <Button type="button" onClick={() => setStep(2)} variant="outline" className="flex-1">
-            Edit
-          </Button>
-          <Button
-            type="submit"
-            disabled={status === "submitting" || submittedOnce}
-            className="flex-[2]"
-          >
-            {status === "submitting" ? "Sending…" : "Submit Request"}
-          </Button>
-        </div>
-        <p className="mt-4 text-center font-sans text-xs text-[#8a8178]">
-          No spam, no pressure — just a real conversation with a licensed advisor. We never ask for your Social
-          Security number, driver&rsquo;s license, or payment information through this form.
-        </p>
-      </div>
-    </form>
-  );
+      <p className="mt-4 text-center text-xs leading-5 text-[#70675f]">Free to request. No obligation. Guidance from a real advisor.</p>
+    </div>
+  </form>;
 }
