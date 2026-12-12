@@ -12,7 +12,7 @@ type Variant = "primary" | "maroon" | "outline" | "outline-dark";
 type Size = "md" | "sm";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded font-bold uppercase tracking-wide transition-all duration-300 ease-out whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none";
+  "inline-flex items-center justify-center gap-2 rounded font-bold uppercase tracking-wide transition-all duration-300 ease-out max-w-full whitespace-normal text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none";
 
 const variants: Record<Variant, string> = {
   primary:
