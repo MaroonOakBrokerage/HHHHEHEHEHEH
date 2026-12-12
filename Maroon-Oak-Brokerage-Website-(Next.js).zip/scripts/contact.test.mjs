@@ -15,7 +15,7 @@ function setup({ configured = true, response = { ok: true, json: async () => ({ 
   const calls = [];
   const handler = factory({ json: (body, options) => ({ ...options, body }) }, choices('personalCoverageOptions'), choices('businessCoverageOptions'), createHash, { env: configured ? { RESEND_API_KEY: 'fake-test-key' } : {} }, async (url, init) => { calls.push({ url, ...init }); if (reject) throw new Error('network unavailable'); return response; });
   const send = (payload = valid, options = {}) => {
-    const request = new Request('https://maroonoakbrokerage.com/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: options.origin || 'https://maroonoakbrokerage.com' }, body: options.raw ?? JSON.stringify(payload) });
+    const request = new Request('https://maroonoakbrokerage.com/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(options.origin === null ? {} : { Origin: options.origin || 'https://maroonoakbrokerage.com' }), ...(options.site ? { 'sec-fetch-site': options.site } : {}) }, body: options.raw ?? JSON.stringify(payload) });
     Object.defineProperty(request, 'nextUrl', { value: new URL(request.url) });
     return handler(request);
   };
@@ -44,3 +44,5 @@ test('malformed JSON and cross-origin request are rejected', async () => { const
 test('honeypot never sends email', async () => { const { send, calls } = setup(); await send({ ...valid, company_website: 'bot.example' }); assert.equal(calls.length, 0); });
 test('HTML is escaped and client cannot change the recipient', async () => { const { send, calls } = setup(); await send({ ...valid, notes: '<script>alert(1)</script>', to: 'other@example.com' }); const email = JSON.parse(calls[0].body); assert.ok(!email.html.includes('<script>')); assert.match(email.html, /&lt;script&gt;/); assert.deepEqual(email.to, ['info@maroonoakbrokerage.com']); });
 test('unchanged retries share idempotency key; edited requests get a new key', async () => { const { send, calls } = setup(); await send(); await send(); await send({ ...valid, notes: 'An edited request' }); assert.equal(calls[0].headers['Idempotency-Key'], calls[1].headers['Idempotency-Key']); assert.notEqual(calls[1].headers['Idempotency-Key'], calls[2].headers['Idempotency-Key']); });
+
+test('missing origin and cross-site fetches are rejected before sending', async () => { const { send, calls } = setup(); assert.equal((await send(valid, { origin: null })).status, 403); assert.equal((await send(valid, { site: 'cross-site' })).status, 403); assert.equal(calls.length, 0); });

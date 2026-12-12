@@ -10,17 +10,17 @@ const config: Config = {
     extend: {
       colors: {
         maroon: {
-          DEFAULT: "#5A1024",
+          DEFAULT: "#5B0B1F",
           deep: "#3A0A18",
           light: "#7C1B36",
         },
         gold: {
           DEFAULT: "#C8A04A",
           light: "#E2C482",
-          dim: "#9C7F42",
+          dim: "#80652F",
         },
         stone: {
-          DEFAULT: "#F7F5F1",
+          DEFAULT: "#F8F4EB",
           alt: "#EFEBE3",
         },
         ink: {

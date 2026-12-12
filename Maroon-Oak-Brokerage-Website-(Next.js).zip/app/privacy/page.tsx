@@ -2,59 +2,19 @@ import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import { siteConfig } from "@/lib/data";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "Maroon Oak Brokerage's privacy policy.",
-  alternates: { canonical: "/privacy" },
-};
-
+export const metadata: Metadata = { title: "Privacy Policy", description: "How we handle information submitted through the Maroon Oak Brokerage website.", alternates: { canonical: "/privacy" } };
 export default function PrivacyPage() {
-  return (
-    <>
-      <PageHero
-        breadcrumb="Privacy"
-        title="Privacy Policy"
-        subtitle="How Maroon Oak Brokerage collects, uses, and protects your information."
-      />
-      <section className="bg-white py-20">
-        <div className="mx-auto max-w-[820px] px-8 font-sans text-[15px] leading-relaxed text-[#55504a]">
-          <div className="mb-8 rounded-lg border border-gold/30 bg-gold/5 p-5 text-sm">
-            <strong className="text-maroon">Placeholder content.</strong> This page is a starting template only.
-            Have a licensed attorney review and finalize this policy — including state-specific insurance privacy
-            disclosures — before publishing it live.
-          </div>
-
-          <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Information We Collect</h2>
-          <p className="mb-6">
-            We may collect personal information you provide directly, such as your name, contact details, and
-            information relevant to an insurance quote or policy, as well as information collected automatically
-            when you use this website.
-          </p>
-
-          <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">How We Use Your Information</h2>
-          <p className="mb-6">
-            Information is used to provide quotes, service policies, communicate with you, and improve our services.
-            We do not sell your personal information to third parties.
-          </p>
-
-          <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Sharing With Carriers</h2>
-          <p className="mb-6">
-            As an independent brokerage, we may share relevant information with insurance carriers to obtain quotes
-            and bind or service coverage on your behalf.
-          </p>
-
-          <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Your Choices</h2>
-          <p className="mb-6">
-            You may contact us at {siteConfig.email} to ask questions about your data, request corrections, or opt
-            out of non-essential communications.
-          </p>
-
-          <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Contact</h2>
-          <p>
-            Questions about this policy can be directed to {siteConfig.email} or {siteConfig.phoneDisplay}.
-          </p>
-        </div>
-      </section>
-    </>
-  );
+  return <><PageHero breadcrumb="Privacy" title="Privacy Policy" subtitle="How we handle information submitted through the Maroon Oak Brokerage website." />
+    <section className="bg-white py-14 md:py-20"><div className="mx-auto max-w-[820px] px-5 font-sans text-[15px] leading-7 text-[#55504a] md:px-8">
+      <p className="mb-8 text-xs text-[#70675f]">Updated December 12, 2026</p>
+      <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Information you provide</h2><p className="mb-7">Our quote form collects your name, email address, phone number, ZIP code, coverage interests, contact preference, and permission to contact you. If you request business coverage, it also asks for your business name and, optionally, your industry. You can choose to include current insurance details, a start or renewal date, and notes.</p>
+      <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">How we use it</h2><p className="mb-7">We use the information you submit to review your request, respond to questions, and discuss insurance options with you. Permission to contact you through this form relates to your request; it is not a separate enrollment in marketing texts.</p>
+      <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Website and email service providers</h2><p className="mb-7">The website is hosted by Vercel. Quote requests are processed through Resend and emailed to our company inbox. These providers process information needed to host the site and transmit requests. Our quote form also records the page and campaign parameters, when present, to help us understand where requests originate. Hosting systems may process technical data, such as IP addresses and request information, for delivery and security.</p>
+      <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Insurance follow-up</h2><p className="mb-7">If you ask us to pursue an insurance quote, relevant information may need to be provided to insurance carriers or other service providers involved in preparing coverage options. Additional information may be requested through an appropriate follow-up process.</p>
+      <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Information to leave out</h2><p className="mb-7">Do not enter Social Security numbers, driver&rsquo;s license numbers, payment details, passwords, or medical records in this website&rsquo;s quote form. The form is for an initial inquiry and does not require these details.</p>
+      <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Your choices</h2><p className="mb-7">Contact us to ask about information you have submitted, request a correction or deletion, or ask us to stop non-essential follow-up. We will review your request and explain any information we need to retain for an ongoing service or other applicable obligations.</p>
+      <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Security</h2><p className="mb-7">We use HTTPS for the website and keep the email sending credential on the server rather than in browser code. We limit the information requested on the form. No website or email system can guarantee absolute security; contact us directly if you need to discuss an appropriate way to provide sensitive information.</p>
+      <h2 className="mb-3 font-serif text-xl font-semibold text-maroon">Contact us</h2>
+      <p>Questions? Email <a className="break-words font-semibold text-maroon underline decoration-gold underline-offset-4" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a> or call <a className="font-semibold text-maroon underline decoration-gold underline-offset-4" href={`tel:${siteConfig.phoneTel}`}>{siteConfig.phoneDisplay}</a>.</p>
+    </div></section></>;
 }

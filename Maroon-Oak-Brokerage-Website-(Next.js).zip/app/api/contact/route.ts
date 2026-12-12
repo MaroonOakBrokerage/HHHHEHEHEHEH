@@ -15,6 +15,7 @@ export async function POST(request: NextRequest) {
   // Enforce the actual byte limit, including requests without Content-Length.
   if (!request.headers.get("content-type")?.includes("application/json")) return reply({ error: "Invalid form submission." }, 415);
   const origin = request.headers.get("origin");
+  if (!origin || request.headers.get('sec-fetch-site') === 'cross-site') return reply({ error: 'Please submit the form from our website.' }, 403);
   if (origin) {
     try {
       if (new URL(origin).origin !== request.nextUrl.origin) return reply({ error: "Please submit the form from our website." }, 403);
