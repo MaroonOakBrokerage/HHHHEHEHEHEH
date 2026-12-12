@@ -28,7 +28,7 @@ export default function Header() {
             />
           </Link>
 
-          <nav className="hidden flex-1 items-center justify-center gap-4 lg:flex xl:gap-6">
+          <nav className="hidden flex-1 items-center justify-center gap-4 xl:flex xl:gap-6">
             <Link
               href="/"
               className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.11em] text-maroon/85 transition hover:text-gold xl:text-xs"
@@ -79,7 +79,7 @@ export default function Header() {
             </Link>
           </nav>
 
-          <div className="ml-auto hidden shrink-0 items-center gap-4 lg:flex">
+          <div className="ml-auto hidden shrink-0 items-center gap-4 xl:flex">
             <a
               href="tel:+17374778228"
               className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-maroon transition hover:text-gold-dim xl:text-base"
@@ -96,7 +96,7 @@ export default function Header() {
             </Link>
           </div>
 
-          <div className="ml-auto lg:hidden">
+          <div className="ml-auto xl:hidden">
             <MobileMenu />
           </div>
         </div>

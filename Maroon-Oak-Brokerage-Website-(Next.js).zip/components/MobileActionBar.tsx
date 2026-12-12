@@ -13,7 +13,7 @@ export default function MobileActionBar() {
   return (
     <nav
       aria-label="Quick actions"
-      className="fixed inset-x-0 bottom-0 z-[150] flex min-h-16 items-stretch pb-[env(safe-area-inset-bottom)] border-t border-charcoal/10 bg-white/97 shadow-[0_-4px_16px_rgba(14,12,11,0.08)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-[150] flex min-h-16 items-stretch pb-[env(safe-area-inset-bottom)] border-t border-charcoal/10 bg-white shadow-[0_-4px_16px_rgba(14,12,11,0.08)] backdrop-blur lg:hidden"
     >
       <a
         href={`tel:${siteConfig.phoneTel}`}

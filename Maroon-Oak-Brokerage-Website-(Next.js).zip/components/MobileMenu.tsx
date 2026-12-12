@@ -9,7 +9,7 @@ export default function MobileMenu() {
  const pathname=usePathname();
  useEffect(()=>{const el=dialog.current;if(!el)return;if(open&&!el.open)el.showModal();if(!open&&el.open)el.close();},[open]);
  useEffect(()=>{if(!open)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.body.style.overflow=previous;};},[open]);
- return <div className="lg:hidden">
+ return <div className="xl:hidden">
  <button type="button" aria-label="Open menu" aria-expanded={open} aria-controls="mobile-navigation" onClick={()=>setOpen(true)} className="flex min-h-12 min-w-12 items-center justify-center text-2xl text-maroon">☰</button>
  <dialog ref={dialog} id="mobile-navigation" aria-label="Site navigation" onClose={()=>setOpen(false)} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-y-auto bg-[#111820] p-5 text-white backdrop:bg-black/60">
  <div className="flex items-center justify-between border-b border-white/20 pb-3"><span className="font-serif text-xl">Maroon Oak Brokerage</span><button type="button" aria-label="Close menu" onClick={()=>setOpen(false)} className="min-h-12 min-w-12 text-3xl">×</button></div>
