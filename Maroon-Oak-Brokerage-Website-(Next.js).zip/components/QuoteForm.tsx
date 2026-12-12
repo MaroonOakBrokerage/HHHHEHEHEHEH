@@ -122,7 +122,8 @@ export default function QuoteForm() {
           ...(kind === "business" ? { effectiveOrRenewalDate: details.renewalDate } : {}) }),
         signal: AbortSignal.timeout(20000),
       });
-      const result = await response.json();
+      if (response.status === 429) throw new Error("Too many requests. Please wait a minute and try again, or contact us directly.");
+      const result = await response.json().catch(() => ({}));
       if (!response.ok || result.success !== true) throw new Error(result.error || "Your request could not be sent. Please try again.");
       setRequestId(result.reference || "");
       setStatus("success");
